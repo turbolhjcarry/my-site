@@ -19,6 +19,8 @@ const KB_BLURB = {
 
 const isProjectFolder = (key) => PROJECT_FOLDERS.includes(String(key).split('/')[0]);
 
+const islandsScript = (ctx) => `${ctx.url('assets', 'islands.js')}?v=${ctx.assetVersion ? ctx.assetVersion('dist/assets/islands.js') : '0'}`;
+
 export function noteUrl(ctx, id) {
   return ctx.url('notes', ...String(id).split('/')) + '.html';
 }
@@ -519,7 +521,7 @@ ${mocHtml}
     section: 'knowledge',
     content,
     sidebar: buildSidebar(ctx, null),
-    scripts: [ctx.url('assets', 'islands.js')],
+    scripts: [islandsScript(ctx)],
   });
 }
 
@@ -881,23 +883,43 @@ export function folderPage(ctx, f) {
 /* -------------------------------------------------------------------------- */
 
 export function gamesPage(ctx) {
-  const games = (ctx.games || []).map((g) => ({ ...g, href: ctx.url('games', g.slug) + '.html' }));
-  const genres = [...new Set(games.flatMap((g) => g.genres))].sort((a, b) => a.localeCompare(b, 'zh'));
-  const platforms = [...new Set(games.flatMap((g) => g.platforms))].sort();
-  const statuses = [...new Set(games.map((g) => g.status))];
-  const hours = games.reduce((n, g) => n + (g.hours || 0), 0);
-  const data = JSON.stringify({ games, genres, platforms, statuses }).replace(/</g, '\\u003c');
+  const games = ctx.games || [];
+  const meta = ctx.gamesMeta || {};
+  const genres = [...new Set(games.flatMap((g) => g.genres).filter((x) => x !== '未分类'))]
+    .map((name) => ({ name, count: games.filter((g) => g.genres.includes(name)).length }))
+    .filter((x) => x.count >= 2)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh'))
+    .map((x) => x.name);
+  const platforms = [...new Set(games.flatMap((g) => g.platforms || []))].sort();
+  const order = ['主力', '常玩', '浅玩', '在玩', '已通关', '偶尔玩', '未启动', '想玩'];
+  const statuses = [...new Set(games.map((g) => g.status))]
+    .sort((a, b) => (order.indexOf(a) < 0 ? 99 : order.indexOf(a)) - (order.indexOf(b) < 0 ? 99 : order.indexOf(b)));
+  const data = JSON.stringify({
+    games: games.map((g) => ({
+      slug: g.slug, href: g.href, name: g.name, en: g.en, short: g.short,
+      genres: g.genres, platforms: g.platforms, status: g.status, rating: g.rating,
+      hours: g.hours, minutes: g.minutes || 0, lastPlayed: g.lastPlayed, achievements: g.achievements,
+      size: g.size, cover: g.cover, accent: g.accent, year: g.year, developer: g.developer,
+      featured: !!g.featured,
+    })),
+    genres,
+    platforms,
+    statuses,
+    meta,
+  }).replace(/</g, '\\u003c');
+  const totalHours = Number(meta.totalHours || 0);
 
   const content = `
 <section class="page-head game-hero">
   <p class="eyebrow">GAME ARCHIVE / 游戏档案</p>
   <h1>游戏库</h1>
-  <p class="page-sub">玩过的、在玩的、想玩的。共 ${games.length} 款游戏、${hours.toLocaleString('en')} 小时记录。评分与状态是个人主观记录，发行信息是公开事实。</p>
+  <p class="page-sub">Steam 全库 ${meta.steamTotal || games.length} 款、累计 ${totalHours.toLocaleString('en')} 小时，其中 ${meta.curatedTotal || 0} 款精选保留个人评分与评测，其余按真实游玩时长整理${meta.updated ? `，数据更新于 ${meta.updated}` : ''}。</p>
   <div class="game-hero-stats">
-    <span><b>${games.length}</b> 款游戏</span>
-    <span><b>${genres.length}</b> 种类型</span>
-    <span><b>${games.filter((g) => g.status === '已通关').length}</b> 款通关</span>
-    <span><b>${games.filter((g) => g.status === '在玩').length}</b> 款在玩</span>
+    <span><b>${games.length}</b> 款收录</span>
+    <span><b>${totalHours.toLocaleString('en')}</b> Steam 小时</span>
+    <span><b>${meta.played || 0}</b> 款玩过</span>
+    <span><b>${meta.idle || 0}</b> 款未启动</span>
+    <span><b>${meta.perfect || 0}</b> 款全成就</span>
   </div>
 </section>
 <section class="game-band">
@@ -907,49 +929,60 @@ export function gamesPage(ctx) {
 
   return renderPageWrap(ctx, {
     title: '游戏库 · ' + ctx.profile.site.title,
-    desc: '个人游戏库：FPS、JRPG、动作、MOBA 等游戏的评分、状态与游玩记录。',
+    desc: '个人游戏库：Steam 全库的真实时长、成就与最近游玩记录，以及带评分与评测的跨平台精选。',
     section: 'games',
     bodyClass: 'page-games',
     content,
-    scripts: [ctx.url('assets', 'islands.js')],
+    scripts: [islandsScript(ctx)],
   });
 }
 
 export function gameDetailPage(ctx, game) {
   const related = (ctx.games || [])
-    .filter((g) => g.slug !== game.slug && g.genres.some((x) => game.genres.includes(x)))
+    .filter((g) => g.slug !== game.slug && g.genres.some((x) => x !== '未分类' && game.genres.includes(x)))
+    .sort((a, b) => (b.rating || 0) - (a.rating || 0) || b.hours - a.hours)
     .slice(0, 4);
   const accent = game.accent || '#029eeb';
+  const hasRating = typeof game.rating === 'number';
+  const playMinutes = game.minutes && game.minutes < 60;
+  const playLabel = playMinutes ? `${game.minutes} 分钟` : (game.hours ? `${game.hours.toLocaleString('en')} 小时` : '未启动');
   const facts = [
-    ['开发商', game.developer],
-    ['发行年份', game.year],
+    ['开发商', game.developer && game.developer !== 'Steam' ? game.developer : ''],
+    ['发行年份', game.year || ''],
     ['平台', (game.platforms || []).join(' / ')],
-    ['类型', (game.genres || []).join(' / ')],
+    ['类型', (game.genres || []).filter((x) => x !== '未分类').join(' / ')],
     ['状态', game.status],
-    ['时长', game.hours ? `${game.hours} 小时` : '未开始'],
-  ];
+    ['时长', playLabel],
+    ['最近游玩', game.lastPlayed || ''],
+    ['成就', game.achievements && game.achievements.total ? `${game.achievements.earned} / ${game.achievements.total}` : ''],
+    ['容量', game.size || ''],
+  ].filter(([, v]) => v);
   const factRows = facts.map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(String(v))}</dd></div>`).join('');
   const tags = (game.tags || []).map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join('');
   const relatedHtml = related.length
-    ? `<section class="band"><h2 class="band-title">同类推荐</h2><div class="related-games">${related.map((g) => `<a href="${ctx.url('games', g.slug) + '.html'}" style="--game-accent:${g.accent || '#029eeb'}"><span>${escapeHtml(g.short)}</span><b>${escapeHtml(g.name)}</b><em>${g.rating.toFixed(1)}</em></a>`).join('')}</div></section>`
+    ? `<section class="band"><h2 class="band-title">同类推荐</h2><div class="related-games">${related.map((g) => `<a href="${g.href}" style="--game-accent:${g.accent || '#029eeb'}"><span>${escapeHtml(g.short)}</span><b>${escapeHtml(g.name)}</b><em>${typeof g.rating === 'number' ? g.rating.toFixed(1) : `${g.hours}h`}</em></a>`).join('')}</div></section>`
     : '';
+  const links = [];
+  if (game.steamLink) links.push(`<a class="btn btn-ghost" href="${escapeHtml(game.steamLink)}" target="_blank" rel="noopener">Steam 商店 ↗</a>`);
+  if (game.link && game.link !== game.steamLink) links.push(`<a class="btn btn-ghost" href="${escapeHtml(game.link)}" target="_blank" rel="noopener">官方站点 ↗</a>`);
 
   const content = `
 <section class="game-detail-hero" style="--game-accent:${accent}">
   <a class="crumb-back" href="${ctx.url('games', 'index.html')}">← 返回游戏库</a>
   <div class="game-detail-grid">
     <div class="detail-cover">
+      ${game.coverPortrait || game.cover ? `<img src="${escapeHtml(game.coverPortrait || game.cover)}" alt="${escapeHtml(game.name)} 封面" loading="lazy" decoding="async" onerror="this.onerror=null;${game.cover ? `this.src='${escapeHtml(game.cover)}'` : 'this.remove()'}">` : ''}
       <span class="detail-cover-short">${escapeHtml(game.short)}</span>
-      <span class="detail-cover-year">${game.year}</span>
+      <span class="detail-cover-year">${game.year || ''}</span>
     </div>
     <div class="detail-main">
-      <p class="eyebrow">${escapeHtml((game.genres || []).join(' / '))}</p>
+      <p class="eyebrow">${escapeHtml((game.genres || []).filter((x) => x !== '未分类').join(' / ') || 'STEAM LIBRARY')}</p>
       <h1>${escapeHtml(game.name)}</h1>
-      <p class="detail-en">${escapeHtml(game.en)}</p>
-      <div class="detail-score"><b>${game.rating.toFixed(1)}</b><span>/ 10 个人评分</span></div>
+      ${game.en && game.en !== game.name ? `<p class="detail-en">${escapeHtml(game.en)}</p>` : ''}
+      ${hasRating ? `<div class="detail-score"><b>${game.rating.toFixed(1)}</b><span>/ 10 个人评分</span></div>` : `<div class="detail-score detail-score--hours"><b>${playMinutes ? game.minutes : (game.hours ? game.hours.toLocaleString('en') : '0')}</b><span>${playMinutes ? '分钟' : '小时'} · ${escapeHtml(game.status)}</span></div>`}
       <p class="detail-desc">${escapeHtml(game.desc)}</p>
       ${game.review ? `<blockquote class="detail-review">${escapeHtml(game.review)}</blockquote>` : ''}
-      ${game.link ? `<a class="btn btn-ghost" href="${escapeHtml(game.link)}" target="_blank" rel="noopener">官方站点 ↗</a>` : ''}
+      ${links.join(' ')}
     </div>
   </div>
 </section>
@@ -1037,7 +1070,7 @@ export function esportsPage(ctx) {
     section: 'esports',
     bodyClass: 'page-esports',
     content,
-    scripts: [ctx.url('assets', 'islands.js')],
+    scripts: [islandsScript(ctx)],
   });
 }
 

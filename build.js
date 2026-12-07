@@ -9,6 +9,7 @@ import { createEngine, renderPlainMarkdown, escapeHtml } from './src/core/markdo
 import { loadVault, createLinkIndex } from './src/core/vault.js';
 import { createRedactor, isPrivateNote } from './src/core/privacy.js';
 import { buildRelations } from './src/core/relations.js';
+import { buildGameLibrary } from './src/core/games.js';
 import { renderPage, makeUrl, ALL_SECTIONS, layerFilesForSection } from './src/site/layout.js';
 import { reloadPage, archivePage, knowledgePage, notePage, projectsPage, projectPage, aboutPage, folderPage, gamesPage, gameDetailPage, esportsPage, tutorialsPage, achievementsPage, messagesPage, accountPage, linksPage, acgPage, privatePage, updatesPage, momentsPage, authPage, adminPage, notFoundPage, graphPage, noteUrl, MAINLINE, PROJECT_FOLDERS, isProjectFolder } from './src/site/pages.js';
 
@@ -53,6 +54,7 @@ const SITE_URL = String(profile.siteUrl || '').replace(/\/+$/, '');
 const ghRepos = readJson('data/github.json', []);
 const ghExtra = readJson('data/github-extra.json', { repos: {} });
 const gamesData = readJson('data/games.json', { updated: '', games: [] });
+const steamLibrary = readJson('data/steam-library.json', { updated: '', games: [] });
 const esportsData = readJson('data/esports.json', { titles: [], events: [], teams: [], milestones: [] });
 const liquipediaData = readJson('data/esports-liquipedia.json', { titles: [], players: [], posters: [] });
 const linksData = readJson('data/links.json', { groups: [] });
@@ -353,8 +355,11 @@ for (const wp of profile.localProjects || []) {
 }
 stats.commits = projects.reduce((a, p) => a + (p.commitCount || 0), 0);
 ctx.projects = projects;
-ctx.games = gamesData.games || [];
 ctx.music = musicData;
+const gameLibrary = buildGameLibrary(gamesData.games || [], steamLibrary.games || []);
+ctx.games = gameLibrary.games;
+ctx.gamesMeta = { ...gameLibrary.meta, updated: steamLibrary.updated || gamesData.updated || '' };
+ctx.games = ctx.games.map((g) => ({ ...g, href: url('games', g.slug) + '.html' }));
 const mergedTitles = [...(esportsData.titles || [])];
 for (const t of (liquipediaData.titles || [])) {
   if (!mergedTitles.some((x) => x.key === t.key)) mergedTitles.push(t);
@@ -454,6 +459,7 @@ for (const note of notes) {
 currentId = null;
 
 // ---------- 站点页面 ----------
+await bundleIslands();
 writeFile('index.html', reloadPage(ctx));
 writeFile('archive.html', archivePage(ctx));
 writeFile(path.join('knowledge', 'index.html'), knowledgePage(ctx));
@@ -580,8 +586,7 @@ fs.copyFileSync(path.join(ROOT, 'src/static/manifest.webmanifest'), path.join(DI
 writeSeoFiles();
 writeFeed();
 
-// ---------- React 岛屿 ----------
-await bundleIslands();
+// ---------- Service Worker ----------
 writeServiceWorker();
 
 async function bundleIslands() {
