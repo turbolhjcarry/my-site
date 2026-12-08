@@ -66,6 +66,25 @@ npm run check       # 全站链接审计
 
 一句话概括：**构建期干重活，浏览器只跑必要交互，数据全部本地快照。**
 
+### 没有 Obsidian 笔记也能本地搭建
+
+知识库不是构建前置条件。`data/profile.json` 的 `vault` 指向的目录不存在、或目录里没有 `.md` 时，构建自动进入**无笔记模式**：照常生成整站，知识库、图谱与学习路线为空，其余页面（首页、项目、游戏、电竞、说说等）完整可用，正文顶部会显示提示横幅。
+
+```bash
+npm install
+npm run dev           # 无需准备笔记，直接搭建带 API 的本地站
+npm run dev:static    # 或只起纯静态服务
+```
+
+拿到笔记后，任选一种方式加载完整内容：
+
+```bash
+npm run vault                       # 同步到 .vault/（已 gitignore）
+SITE_VAULT=.vault npm run dev       # 指定本地 vault 重新构建
+
+# 或直接把 data/profile.json 的 vault 改成你的 Obsidian 库绝对路径后 npm run dev
+```
+
 ## 知识库覆盖面
 
 知识库以「技术主线 + 项目过程档案」双线组织，当前 18 个分区、93 篇技术记录、1,418 个标题、1,321 条双链：
@@ -124,7 +143,7 @@ npm run vault                 # 同步到 .vault/（已 gitignore）
 SITE_VAULT=.vault npm run build
 ```
 
-`.github/workflows/deploy.yml` 会在构建前检查 `SITE_VAULT`（默认 `vault`）。CI 需要把私有 Obsidian 仓库挂为 submodule，或提前同步到该目录；缺少目录会明确失败。启用 Pages 时把仓库 Pages Source 切到 GitHub Actions。
+本地构建遇到缺失 / 空的 vault 会降级为无笔记模式；`.github/workflows/deploy.yml` 则仍会在构建前严格检查 `SITE_VAULT`（默认 `vault`）：CI 需要把私有 Obsidian 仓库挂为 submodule，或提前同步到该目录，缺少目录会明确失败，避免把空站部署上线。启用 Pages 时把仓库 Pages Source 切到 GitHub Actions。
 
 ## 可选集成
 
