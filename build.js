@@ -78,11 +78,19 @@ function readJson(rel, fallback) {
 const redact = createRedactor(profile.privacy);
 const STATIC_MODE = process.env.SITE_STATIC === '1' || profile.deployMode === 'static';
 const VAULT_PATH = process.env.SITE_VAULT || profile.vault;
-if (!fs.existsSync(path.resolve(VAULT_PATH))) {
-  throw new Error(`知识库目录不存在：${VAULT_PATH}。请设置 SITE_VAULT，或修正 data/profile.json 的 vault。`);
+const vaultDir = path.resolve(VAULT_PATH);
+let rawNotes = [];
+let vaultMode = 'ready';
+if (!fs.existsSync(vaultDir)) {
+  vaultMode = 'missing';
+  console.warn(`! 知识库目录不存在：${VAULT_PATH}，以无笔记模式构建（知识库相关页面为空）。`);
+} else {
+  rawNotes = loadVault(vaultDir);
+  if (!rawNotes.length) {
+    vaultMode = 'empty';
+    console.warn(`! 知识库为空：${VAULT_PATH}，以无笔记模式构建。`);
+  }
 }
-const rawNotes = loadVault(path.resolve(VAULT_PATH));
-if (!rawNotes.length) throw new Error(`知识库为空：${VAULT_PATH}`);
 const privateNotes = rawNotes.filter((n) => isPrivateNote(n, profile.privacy));
 const privateLink = createLinkIndex(privateNotes);
 const privateById = new Map(privateNotes.map((n) => [n.id, n]));
@@ -130,6 +138,7 @@ const engine = createEngine({
 ctx.engine = engine;
 ctx.version = pkg.version;
 ctx.staticMode = STATIC_MODE;
+ctx.vaultMode = vaultMode;
 
 /** 资源内容指纹：给 app.css / app.js / 图层加 ?v=，改版后不会被浏览器旧缓存挡住。 */
 const assetVersions = new Map();
@@ -284,7 +293,8 @@ const projects = [];
 for (const repo of ghRepos) {
   const ov = profile.projects[repo.name] || {};
   const extra = ghExtra.repos[repo.name] || {};
-  const archiveId = ov.note || repoArchive.get(repo.name.toLowerCase()) || null;
+  const configuredId = ov.note || repoArchive.get(repo.name.toLowerCase()) || null;
+  const archiveId = configuredId && byId.has(configuredId) ? configuredId : null;
   const langs = Object.entries(extra.languages || {}).filter(([, v]) => v > 0).slice(0, 4);
   projects.push({
     key: repo.name,
