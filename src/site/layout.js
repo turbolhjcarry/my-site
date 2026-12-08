@@ -197,6 +197,9 @@ export function renderPage({ ctx, title, desc, section, content, sidebar, toc, b
         .map((t) => `<a class="toc-item lv${t.level}" href="#${t.id}">${escapeHtml(t.text)}</a>`)
         .join('')}</nav></aside>`
     : '';
+  const vaultNotice = ctx.vaultMode && ctx.vaultMode !== 'ready'
+    ? `<div class="vault-notice" role="status"><strong>无笔记模式</strong>：${ctx.vaultMode === 'missing' ? '未找到知识库目录' : '知识库目录中没有笔记'}，知识库、图谱与学习路线为空。设置 <code>SITE_VAULT</code> 或修改 <code>data/profile.json</code> 的 <code>vault</code> 后重新构建即可加载内容。</div>`
+    : '';
 
   return `<!doctype html>
 <html lang="zh-CN">
@@ -300,6 +303,7 @@ ${section === 'games' || section === 'esports' ? '<canvas class="hero-particles"
 <div class="page${sidebar ? ' has-sidebar' : ''}${toc && toc.length ? ' has-toc' : ''}">
   ${sidebar || ''}
   <main id="main">
+    ${vaultNotice}
     ${breadcrumb ? `<nav class="crumbs">${breadcrumb}</nav>` : ''}
     ${content}
   </main>

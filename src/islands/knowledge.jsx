@@ -102,9 +102,11 @@ export default function KnowledgeExplorer({ groups, folders }) {
         </section>
       ))}
 
-      {shown.length ? '' : (
+      {!total ? (
+        <p className="kb-empty">当前没有可显示的分区或笔记。配置 SITE_VAULT 指向知识库后重新构建即可加载内容。</p>
+      ) : !shown.length ? (
         <p className="kb-empty">没有匹配「{q.trim()}」的分区或笔记。</p>
-      )}
+      ) : ''}
     </div>
   );
 }
