@@ -26,8 +26,15 @@
       });
       const payload = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(payload.error || '请求失败');
+      const fallback = payload.user && payload.user.role === 'admin' ? '/admin.html' : '/account.html';
       const next = new URLSearchParams(location.search).get('next');
-      const target = next && next.startsWith('/') ? next : (payload.user && payload.user.role === 'admin' ? '/admin.html' : '/account.html');
+      let target = fallback;
+      if (next) {
+        try {
+          const u = new URL(next, location.origin);
+          if (u.origin === location.origin && u.protocol === location.protocol) target = u.pathname + u.search + u.hash;
+        } catch (e) { /* 非法 next 保持默认目标 */ }
+      }
       location.href = target;
     } catch (err) {
       show(err.message);

@@ -143,7 +143,7 @@ npm run vault                 # 同步到 .vault/（已 gitignore）
 SITE_VAULT=.vault npm run build
 ```
 
-本地构建遇到缺失 / 空的 vault 会降级为无笔记模式；`.github/workflows/deploy.yml` 则仍会在构建前严格检查 `SITE_VAULT`（默认 `vault`）：CI 需要把私有 Obsidian 仓库挂为 submodule，或提前同步到该目录，缺少目录会明确失败，避免把空站部署上线。启用 Pages 时把仓库 Pages Source 切到 GitHub Actions。
+本地构建遇到缺失 / 空的 vault 会降级为无笔记模式；`.github/workflows/deploy.yml` 则会在构建前统计 `SITE_VAULT`（默认 `vault`）里的 `.md` 文件数，低于 `VAULT_MIN_NOTES`（默认 1）直接失败，避免把空知识库站点部署上线。CI 需要先通过 actions/cache、私有仓库检出或同步脚本把笔记放进该目录；只有确实想发布空站时才把 `VAULT_MIN_NOTES` 设为 `0`。流水线同时运行 `npm test`、`npm run build` 与 `npm run check`。启用 Pages 时把仓库 Pages Source 切到 GitHub Actions。
 
 ## 可选集成
 

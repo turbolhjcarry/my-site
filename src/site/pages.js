@@ -971,7 +971,7 @@ export function gameDetailPage(ctx, game) {
   <a class="crumb-back" href="${ctx.url('games', 'index.html')}">← 返回游戏库</a>
   <div class="game-detail-grid">
     <div class="detail-cover">
-      ${game.coverPortrait || game.cover ? `<img src="${escapeHtml(game.coverPortrait || game.cover)}" alt="${escapeHtml(game.name)} 封面" loading="lazy" decoding="async" onerror="this.onerror=null;${game.cover ? `this.src='${escapeHtml(game.cover)}'` : 'this.remove()'}">` : ''}
+      ${game.coverPortrait || game.cover ? `<img src="${escapeHtml(game.coverPortrait || game.cover)}" alt="${escapeHtml(game.name)} 封面" loading="lazy" decoding="async"${game.cover ? ` data-fallback="${escapeHtml(game.cover)}"` : ''}>` : ''}
       <span class="detail-cover-short">${escapeHtml(game.short)}</span>
       <span class="detail-cover-year">${game.year || ''}</span>
     </div>

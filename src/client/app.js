@@ -52,6 +52,16 @@
 
 
 
+  /* ---------- 图片回退：替代内联 onerror，避免数据里的引号拼进脚本 ---------- */
+  document.addEventListener('error', (event) => {
+    const img = event.target;
+    if (!img || img.tagName !== 'IMG' || !img.hasAttribute('data-fallback')) return;
+    const fallback = img.getAttribute('data-fallback');
+    img.removeAttribute('data-fallback');
+    if (fallback && img.src !== fallback) img.src = fallback;
+    else img.remove();
+  }, true);
+
   /* ---------- PWA：注册离线服务 ---------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', () => {

@@ -47,6 +47,10 @@
 
     nodes.forEach(function (node) {
       var text = node.nodeValue || '';
+      var sr = document.createElement('span');
+      sr.className = 'sr-only';
+      sr.textContent = text;
+      node.parentNode.insertBefore(sr, node);
       var frag = document.createDocumentFragment();
       var i = 0;
       while (i < text.length) {
