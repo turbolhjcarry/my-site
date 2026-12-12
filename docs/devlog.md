@@ -3,6 +3,38 @@
 > 规则：每一次合并回 main 的功能/修复/重构，都在这里追加一条；写清「改了什么、为什么、怎么验证、影响面」。
 > 对外公告仍写在 `data/updates.json`（站点 `/updates.html`），本文件面向开发过程。
 
+## 2026-12-12 · P0 安全与无障碍修复
+
+### 改动
+
+- 登录 `next` 参数改为同源校验，拒绝 `//evil.com` 等开放重定向（`src/client/auth.js`）。
+- 账号库文件损坏时拒绝启动，避免空库让首个注册者成为管理员；会话密钥为空或不足 32 字符同样拒绝启动（`server/lib/auth.js`）。
+- 首页逐字动画插入 `.sr-only` 原文节点，字符层仍保持 `aria-hidden`，读屏器能读到完整标题与入口文字（`text-reveal.js`、`app.css`）。
+- 游戏封面移除内联 `onerror`，改用 `data-fallback` 与捕获阶段事件委托，消除数据里的引号拼进脚本的风险（`pages.js`、`app.js`）。
+- CI 改为统计 `.md` 文件数（默认至少 1 篇）而不只是检查目录存在，接入 `npm test`，写权限下沉到 deploy job，移除无效的 submodule 配置（`deploy.yml`）；README 同步说明。
+
+### 原因
+
+- 项目体检发现 6 项 P0：开放重定向、账号接管、空会话密钥、首页读屏空白、HTML 属性注入，以及 CI 可能发布空知识库站点。
+
+### 验证
+
+- `npm test` 9 项通过；`npm run build` 成功（无笔记模式警告）；`npm run check`：386 个 HTML、17,395 条链接、5,085 个资源全部可达。
+- 专项：损坏的 `accounts.json` 与短 `SESSION_SECRET` 均被拒绝启动；CI YAML 解析合法。
+- 产物：61 个游戏页含 `data-fallback`、无 `onerror` 残留；`app.css` 与 40 个图层 bundle 含 `.sr-only` 文本回退。
+
+### 决策与取舍
+
+- 账号/密钥选择 fail closed 而非自动重建：首次运行本就允许无账号文件，但已存在却损坏时静默清空会让首个注册者成为管理员，因此宁可拒绝启动并要求人工恢复。
+- 封面回退不用 `escapeHtml` 补单引号：HTML 实体在属性值解析时会被还原，无法阻断内联 JS 逃逸；改用事件委托，让数据与代码彻底分离。
+- 本地保留「无笔记也能构建」，部署侧用 `VAULT_MIN_NOTES` 强制检查笔记数量，避免空站上线；确实要发布空站时显式设为 0。
+
+### 影响面
+
+- 页面：首页 hero 无障碍文本、游戏详情页封面回退。
+- 数据：`data/accounts.json`、`data/session.secret` 的启动校验。
+- 构建与部署：CI 增加测试与笔记数量门槛；产物新增 `.sr-only` 与 `data-fallback` 属性。
+
 ## 2026-12-02 · 首页音乐播放器
 
 ### 改动
