@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -19,21 +17,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm test
       - name: Check knowledge vault
         env:
           SITE_VAULT: ${{ vars.SITE_VAULT || 'vault' }}
+          VAULT_MIN_NOTES: ${{ vars.VAULT_MIN_NOTES || '1' }}
         run: |
-          test -d "$SITE_VAULT" || {
-            echo "::error::缺少知识库目录 $SITE_VAULT。请把私有 Obsidian 仓库挂为 submodule，或在构建前同步到该目录，并设置仓库变量 SITE_VAULT。"
+          count=$(find "$SITE_VAULT" -type f -name '*.md' 2>/dev/null | wc -l)
+          if [ "$count" -lt "$VAULT_MIN_NOTES" ]; then
+            echo "::error::知识库 $SITE_VAULT 只有 $count 篇 .md，至少需要 $VAULT_MIN_NOTES 篇（可用仓库变量 VAULT_MIN_NOTES 调整）。"
             exit 1
-          }
+          fi
+          echo "知识库检查通过：$count 篇笔记"
       - name: Build static site
         env:
           SITE_VAULT: ${{ vars.SITE_VAULT || 'vault' }}
@@ -48,6 +48,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
