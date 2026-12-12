@@ -16,8 +16,20 @@ const COOKIE = 'ts_session';
 const MAX_AGE = 60 * 60 * 24 * 7;
 
 const SECRET = (() => {
-  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
-  try { return fs.readFileSync(SECRET_FILE, 'utf8').trim(); } catch { /* 首次运行生成 */ }
+  if (process.env.SESSION_SECRET) {
+    if (process.env.SESSION_SECRET.length < 32) throw new Error('SESSION_SECRET 至少需要 32 个字符');
+    return process.env.SESSION_SECRET;
+  }
+  let stored = '';
+  try {
+    stored = fs.readFileSync(SECRET_FILE, 'utf8').trim();
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+  if (stored) {
+    if (stored.length < 32) throw new Error(`会话密钥 ${SECRET_FILE} 长度不足 32，请删除后重启以重新生成`);
+    return stored;
+  }
   const secret = crypto.randomBytes(32).toString('hex');
   fs.mkdirSync(DATA, { recursive: true });
   fs.writeFileSync(SECRET_FILE, secret, { mode: 0o600 });
@@ -25,12 +37,15 @@ const SECRET = (() => {
 })();
 
 function load() {
+  if (!fs.existsSync(ACCOUNTS)) return { users: [] };
+  let data;
   try {
-    const data = JSON.parse(fs.readFileSync(ACCOUNTS, 'utf8'));
-    return Array.isArray(data.users) ? data : { users: [] };
-  } catch {
-    return { users: [] };
+    data = JSON.parse(fs.readFileSync(ACCOUNTS, 'utf8'));
+  } catch (err) {
+    throw new Error(`账号数据损坏，拒绝启动：${ACCOUNTS}（${err.message}）。请从备份恢复，或删除后重新注册管理员。`);
   }
+  if (!data || !Array.isArray(data.users)) throw new Error(`账号数据结构无效，拒绝启动：${ACCOUNTS}`);
+  return data;
 }
 
 const db = load();
