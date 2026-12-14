@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import os from 'node:os';
 import { promisify } from 'node:util';
 import * as esbuild from 'esbuild';
-import { createEngine, renderPlainMarkdown, escapeHtml } from './src/core/markdown.js';
+import { createEngine, scanHeadingIds, renderPlainMarkdown, escapeHtml } from './src/core/markdown.js';
 import { loadVault, createLinkIndex } from './src/core/vault.js';
 import { createRedactor, isPrivateNote } from './src/core/privacy.js';
 import { buildRelations } from './src/core/relations.js';
@@ -167,16 +167,18 @@ const renderedByNote = new Map();
 
 ctx.statByNote = statByNote;
 
-/** 第一遍：只为收集每篇笔记的标题 id，第二遍才能校验跨笔记锚点。 */
+/** 第一遍：轻量扫描标题 id，第二遍渲染时复用，避免重复跑 marked/highlight。 */
+const headingIdList = new Map();
 for (const note of notes) {
   currentId = note.id;
-  const pass = engine.render(note.body);
-  headingIds.set(note.id, new Set(pass.sections.map((s) => s.a).filter(Boolean)));
+  const ids = scanHeadingIds(note.body, (target) => link.resolve(target, currentId));
+  headingIdList.set(note.id, ids);
+  headingIds.set(note.id, new Set(ids));
 }
 
 for (const note of notes) {
   currentId = note.id;
-  const rendered = engine.render(note.body);
+  const rendered = engine.render(note.body, headingIdList.get(note.id));
   let snippets = 0;
   let codeLines = 0;
   for (const m of note.body.matchAll(/^ {0,3}(?:`{3,}|~{3,})[^\n]*\n([\s\S]*?)^ {0,3}(?:`{3,}|~{3,})[ \t]*$/gm)) {
@@ -198,7 +200,7 @@ for (const note of notes) {
     searchDocs.push({
       note: note.id,
       title: note.title,
-      sec: s.h,
+      sec: s.h || note.title,
       lvl: s.lvl,
       href: href + (s.a ? `#${s.a}` : ''),
       folder: note.folder || '根目录',
@@ -634,7 +636,9 @@ function distFingerprint() {
   };
   walk(DIST);
   const hash = crypto.createHash('sha1');
-  for (const file of files) {
+  // 时间戳文件与 SW 自身不参与指纹，避免内容没变也换缓存桶。
+  const volatile = new Set(['search-index.json', 'feed.xml', 'sw.js']);
+  for (const file of files.filter((f) => !volatile.has(path.basename(f)))) {
     hash.update(path.relative(DIST, file).replace(/\\/g, '/'));
     hash.update(fs.readFileSync(file));
   }

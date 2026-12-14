@@ -1,39 +1,10 @@
+import { extractWikiTargets } from './markdown.js';
 
-const WIKI_RE = /\[\[([^\[\]]+)\]\]/g;
 const SKIP_TAG_PREFIX = '图谱/';
-
-/** 去掉代码块与行内代码，避免把示例里的 [[链接]] 当成真实双链。 */
-function stripCode(body) {
-  const lines = String(body || '').replace(/\r\n?/g, '\n').split('\n');
-  const out = [];
-  let fence = null;
-  for (const line of lines) {
-    const open = line.match(/^ {0,3}(`{3,}|~{3,})/);
-    if (fence) {
-      if (line.trim().startsWith(fence)) fence = null;
-      out.push('');
-      continue;
-    }
-    if (open) {
-      fence = open[1];
-      out.push('');
-      continue;
-    }
-    out.push(line.replace(/`[^`\n]*`/g, ' ').replace(/<!--[\s\S]*?-->/g, ' '));
-  }
-  return out.join('\n');
-}
 
 function collectTargets(note, resolve, byId) {
   const targets = new Set();
-  for (const m of stripCode(note.body).matchAll(WIKI_RE)) {
-    let target = m[1];
-    const bar = target.indexOf('|');
-    if (bar >= 0) target = target.slice(0, bar);
-    const hash = target.indexOf('#');
-    if (hash >= 0) target = target.slice(0, hash);
-    target = target.trim().replace(/\\/g, '/').replace(/\.md$/i, '').replace(/^\.\//, '');
-    if (!target) continue;
+  for (const target of extractWikiTargets(note.body)) {
     const hit = resolve(target, note.id);
     if (!hit || hit.id === note.id || !byId.has(hit.id)) continue;
     targets.add(hit.id);
