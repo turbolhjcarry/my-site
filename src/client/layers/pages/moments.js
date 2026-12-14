@@ -99,8 +99,19 @@
     }
   }
 
+  let lastFocused = null;
+  let editorKeydown = null;
+
+  function focusables() {
+    return Array.prototype.filter.call(
+      editor.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+      function (el) { return !el.hidden && el.offsetParent !== null; },
+    );
+  }
+
   async function openEditor(id) {
     await loadState();
+    lastFocused = document.activeElement;
     editingId = id || null;
     const moment = id ? state.moments.find((item) => Number(item.id) === Number(id)) : null;
     $('#moment-editor-title').textContent = moment ? '编辑说说' : '写说说';
@@ -112,14 +123,29 @@
     editor.hidden = false;
     document.body.style.overflow = 'hidden';
     form.text.focus();
+    if (editorKeydown) document.removeEventListener('keydown', editorKeydown, true);
+    editorKeydown = function (event) {
+      if (editor.hidden) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeEditor(); return; }
+      if (event.key !== 'Tab') return;
+      const list = focusables();
+      if (!list.length) return;
+      const first = list[0];
+      const last = list[list.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', editorKeydown, true);
   }
 
   function closeEditor() {
     if (!editor || editor.hidden) return;
     editor.hidden = true;
     document.body.style.overflow = '';
+    if (editorKeydown) { document.removeEventListener('keydown', editorKeydown, true); editorKeydown = null; }
     editingId = null;
     setMessage('');
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
   }
 
   if (form) {

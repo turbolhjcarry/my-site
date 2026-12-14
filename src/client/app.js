@@ -390,9 +390,9 @@
   const results = $('#search-results');
   const openers = $$('#search-open, [data-search-open]');
   let index = null;        // 轻量元数据：笔记描述符 + 项目 + 分片清单
-  let docs = null;         // 正文小节：首次搜索时并行加载分片并缓存
+  let docs = null;         // 已加载分片的小节缓存；null 表示还没触发加载
+  const shardCache = new Map(); // shard.key -> Promise<docs[]>，每个分片只请求一次
   let loading = null;
-  let docsLoading = null;
   let debounceTimer = 0;
   let renderSeq = 0;
   let sel = 0;
@@ -416,15 +416,14 @@
     return loading;
   }
 
-  // 首屏不下载全文；用户第一次搜索时才并行拉取按知识库拆好的正文分片。
-  function loadDocs() {
-    if (docs) return Promise.resolve(docs);
-    if (!docsLoading) {
-      docsLoading = load()
-        .then((idx) => Promise.all((idx.shards || []).map((s) =>
-          fetch(s.href).then((r) => r.json()).catch(() => ({ docs: [] })))))
-        .then((parts) => {
-          docs = parts.flatMap((p) => p.docs || []).map((d) => {
+  /** 每个分片只请求一次，结果（Promise）常驻缓存；resolved 后写入 docsByKey。 */
+  const docsByKey = new Map();
+  function fetchShard(shard) {
+    if (!shardCache.has(shard.key)) {
+      shardCache.set(shard.key, fetch(shard.href)
+        .then((r) => r.json())
+        .then((data) => {
+          const list = (data.docs || []).map((d) => {
             d._title = (d.title || '').toLowerCase();
             d._sec = (d.sec || '').toLowerCase();
             d._text = (d.text || '').toLowerCase();
@@ -432,11 +431,47 @@
             d._alias = (d.aliases || []).join(' ').toLowerCase();
             return d;
           });
-          return docs;
+          docsByKey.set(shard.key, list);
+          return list;
         })
-        .catch(() => { docs = []; return docs; });
+        .catch(() => []));
     }
-    return docsLoading;
+    return shardCache.get(shard.key);
+  }
+
+  /**
+   * 首次搜索只拉元数据命中笔记所在的分片；后续搜索若关键词只出现在正文，
+   * 再按需拉取其余分片。已加载分片不重复下载。
+   */
+  function loadDocs(terms = []) {
+    return load().then((idx) => {
+      const shards = idx.shards || [];
+      let need = shards.filter((s) => !shardCache.has(s.key));
+      if (need.length && terms.length) {
+        const hitKeys = new Set((idx.notes || [])
+          .filter((n) => terms.every((t) => (n._title || '').includes(t) || (n._tags || '').includes(t) || (n._alias || '').includes(t)))
+          .map((n) => n.shard));
+        if (hitKeys.size) need = need.filter((s) => hitKeys.has(s.key));
+      }
+      return Promise.all(need.map(fetchShard)).then(() => {
+        docs = [];
+        for (const s of shards) if (docsByKey.has(s.key)) docs.push(...docsByKey.get(s.key));
+        return docs;
+      });
+    }).catch(() => docs);
+  }
+
+  const loadedShardCount = () => docsByKey.size;
+
+  // 首次搜索先给元数据结果，随后在空闲时补齐剩余分片：
+  // 这样只出现在正文里的关键词，后续搜索同样能命中，不会漏结果。
+  let fullDocsScheduled = false;
+  function scheduleFullDocs() {
+    if (fullDocsScheduled) return;
+    fullDocsScheduled = true;
+    setTimeout(() => {
+      loadDocs().then(() => { if (input.value.trim()) render(input.value); });
+    }, 1500);
   }
 
   function score(doc, terms) {
@@ -527,11 +562,14 @@
     const seq = ++renderSeq;
     const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!terms.length) { results.innerHTML = '<div class="search-empty">输入关键词开始搜索：命中会直接跳到对应小节</div>'; return; }
-    if (!docs) {
-      renderQuick(terms);
-      loadDocs().then(() => { if (seq === renderSeq) render(input.value); });
-      return;
-    }
+    if (!docs) renderQuick(terms);
+    // 只有真的新拉到了分片才重渲染，避免「渲染 → 加载 → 渲染」自激循环。
+    const before = loadedShardCount();
+    loadDocs(terms).then(() => {
+      if (seq === renderSeq && loadedShardCount() !== before) render(input.value);
+    });
+    scheduleFullDocs();
+    if (!docs) return;
     const hits = docs
       .map((d) => ({ d, s: score(d, terms) }))
       .filter((x) => x.s > 0)
