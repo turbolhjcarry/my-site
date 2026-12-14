@@ -780,8 +780,9 @@ async function precompress() {
   return files.length;
 }
 
-await precompress();
+const compressed = await precompress();
 if (skipped.length) {
   console.warn(`! dist 清理时有 ${skipped.length} 个文件被占用而跳过，可能残留旧产物：`);
   for (const abs of skipped.slice(0, 10)) console.warn(`  ${path.relative(DIST, abs)}`);
 }
+console.log(`✓ 构建完成：${htmlPages.length} 个 HTML、${searchDocs.length} 个搜索小节、${projects.length} 个项目、${compressed} 个预压缩文件${vaultMode === 'ready' ? '' : '（无笔记模式）'}`);
