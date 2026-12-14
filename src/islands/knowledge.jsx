@@ -1,3 +1,4 @@
+/* 知识库岛屿：分区浏览、标签筛选与笔记卡片渲染。 */
 import { useMemo, useState } from 'react';
 
 /**

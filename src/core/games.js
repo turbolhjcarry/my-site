@@ -1,3 +1,8 @@
+/**
+ * 游戏库合并：手写精选（data/games.json）+ Steam 全库快照（data/steam-library.json）。
+ * 匹配顺序：精确名 → 压缩名（去空格与符号）→ 前缀（仅唯一候选时）；
+ * 命中后时长/成就/封面取 Steam 真实数据，评分与评测保留精选条目。
+ */
 import crypto from 'node:crypto';
 
 /**

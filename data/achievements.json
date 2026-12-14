@@ -1,24 +1,216 @@
 {
-  "updated": "2026-11-28",
-  "note": "游戏成就与截图。图片放到 src/static/achievements/，在 items 的 image 填 assets/achievements/文件名；留空则显示渐变占位。",
+  "updated": "2026-12-14",
+  "note": "游戏成就与截图。图片放到 src/static/achievements/，在 items 的 image 填 assets/achievements/文件名；留空则显示渐变占位。 新增条目的数据来自 data/steam-library.json 的真实成就与时长快照（appid 关联），不含主观评价。",
   "games": [
-    { "key": "apex", "name": "Apex Legends", "short": "APEX", "color": "#da2929" },
-    { "key": "ow", "name": "Overwatch 2", "short": "OW2", "color": "#f99e1a" },
-    { "key": "valorant", "name": "VALORANT", "short": "VAL", "color": "#ff4655" },
-    { "key": "cs2", "name": "Counter-Strike 2", "short": "CS2", "color": "#d99b34" }
+    {
+      "key": "apex",
+      "name": "Apex Legends",
+      "short": "APEX",
+      "color": "#da2929"
+    },
+    {
+      "key": "ow",
+      "name": "Overwatch 2",
+      "short": "OW2",
+      "color": "#f99e1a"
+    },
+    {
+      "key": "valorant",
+      "name": "VALORANT",
+      "short": "VAL",
+      "color": "#ff4655"
+    },
+    {
+      "key": "cs2",
+      "name": "Counter-Strike 2",
+      "short": "CS2",
+      "color": "#d99b34"
+    },
+    {
+      "key": "warframe",
+      "name": "Warframe 星际战甲",
+      "short": "WF",
+      "color": "#4fd1a5"
+    },
+    {
+      "key": "mhw",
+      "name": "Monster Hunter: World",
+      "short": "MHW",
+      "color": "#c6a15b"
+    },
+    {
+      "key": "rdr2",
+      "name": "Red Dead Redemption 2",
+      "short": "RDR2",
+      "color": "#b23b30"
+    },
+    {
+      "key": "destiny2",
+      "name": "命运2",
+      "short": "D2",
+      "color": "#5c7fa8"
+    }
   ],
   "items": [
-    { "game": "apex", "title": "单排上钻", "date": "2025-08-12", "rarity": "史诗", "desc": "一个人从白银一路打到钻石，过程比结果更值得记录。", "image": "" },
-    { "game": "apex", "title": "千场三连鸡", "date": "2025-06-03", "rarity": "传说", "desc": "连续三局吃鸡，最后一次只剩一丝血完成翻盘。", "image": "" },
-    { "game": "apex", "title": "竞技场大师", "date": "2024-12-21", "rarity": "稀有", "desc": "赛季末冲上竞技场大师，主玩支援位。", "image": "" },
-    { "game": "ow", "title": "支援位白金", "date": "2025-09-18", "rarity": "记录", "desc": "从青铜单排到白金，安娜与雾子胜率最高。", "image": "" },
-    { "game": "ow", "title": "全场最佳", "date": "2025-07-06", "rarity": "史诗", "desc": "雾子一记铃铛反打，配合队友完成团灭。", "image": "" },
-    { "game": "ow", "title": "赛季百小时", "date": "2025-03-30", "rarity": "记录", "desc": "一个赛季累计游玩超过一百小时，主要练辅助位。", "image": "" },
-    { "game": "valorant", "title": "不朽段位", "date": "2025-10-02", "rarity": "史诗", "desc": "单排冲上不朽一，主玩烟位与哨位。", "image": "" },
-    { "game": "valorant", "title": "五杀时刻", "date": "2025-05-14", "rarity": "传说", "desc": "残局一打五完成五杀，至今仍是个人最佳回合。", "image": "" },
-    { "game": "valorant", "title": "完美架点", "date": "2024-11-09", "rarity": "稀有", "desc": "一张图连续守住三次关键局，靠预瞄和道具拿分。", "image": "" },
-    { "game": "cs2", "title": "大地球", "date": "2025-09-01", "rarity": "史诗", "desc": "CS2 定级赛十场全胜，第一次摸到大地球段位。", "image": "" },
-    { "game": "cs2", "title": "残局 1v5", "date": "2025-04-22", "rarity": "传说", "desc": "Mirage 残局一打五，靠脚步声与道具完成拆包。", "image": "" },
-    { "game": "cs2", "title": "十连胜", "date": "2024-10-17", "rarity": "记录", "desc": "和朋友五排打出一波十连胜，配合与沟通最舒服的一晚。", "image": "" }
+    {
+      "game": "apex",
+      "title": "单排上钻",
+      "date": "2025-08-12",
+      "rarity": "史诗",
+      "desc": "一个人从白银一路打到钻石，过程比结果更值得记录。",
+      "image": ""
+    },
+    {
+      "game": "apex",
+      "title": "千场三连鸡",
+      "date": "2025-06-03",
+      "rarity": "传说",
+      "desc": "连续三局吃鸡，最后一次只剩一丝血完成翻盘。",
+      "image": ""
+    },
+    {
+      "game": "apex",
+      "title": "竞技场大师",
+      "date": "2024-12-21",
+      "rarity": "稀有",
+      "desc": "赛季末冲上竞技场大师，主玩支援位。",
+      "image": ""
+    },
+    {
+      "game": "ow",
+      "title": "支援位白金",
+      "date": "2025-09-18",
+      "rarity": "记录",
+      "desc": "从青铜单排到白金，安娜与雾子胜率最高。",
+      "image": ""
+    },
+    {
+      "game": "ow",
+      "title": "全场最佳",
+      "date": "2025-07-06",
+      "rarity": "史诗",
+      "desc": "雾子一记铃铛反打，配合队友完成团灭。",
+      "image": ""
+    },
+    {
+      "game": "ow",
+      "title": "赛季百小时",
+      "date": "2025-03-30",
+      "rarity": "记录",
+      "desc": "一个赛季累计游玩超过一百小时，主要练辅助位。",
+      "image": ""
+    },
+    {
+      "game": "valorant",
+      "title": "不朽段位",
+      "date": "2025-10-02",
+      "rarity": "史诗",
+      "desc": "单排冲上不朽一，主玩烟位与哨位。",
+      "image": ""
+    },
+    {
+      "game": "valorant",
+      "title": "五杀时刻",
+      "date": "2025-05-14",
+      "rarity": "传说",
+      "desc": "残局一打五完成五杀，至今仍是个人最佳回合。",
+      "image": ""
+    },
+    {
+      "game": "valorant",
+      "title": "完美架点",
+      "date": "2024-11-09",
+      "rarity": "稀有",
+      "desc": "一张图连续守住三次关键局，靠预瞄和道具拿分。",
+      "image": ""
+    },
+    {
+      "game": "cs2",
+      "title": "大地球",
+      "date": "2025-09-01",
+      "rarity": "史诗",
+      "desc": "CS2 定级赛十场全胜，第一次摸到大地球段位。",
+      "image": ""
+    },
+    {
+      "game": "cs2",
+      "title": "残局 1v5",
+      "date": "2025-04-22",
+      "rarity": "传说",
+      "desc": "Mirage 残局一打五，靠脚步声与道具完成拆包。",
+      "image": ""
+    },
+    {
+      "game": "cs2",
+      "title": "十连胜",
+      "date": "2024-10-17",
+      "rarity": "记录",
+      "desc": "和朋友五排打出一波十连胜，配合与沟通最舒服的一晚。",
+      "image": ""
+    },
+    {
+      "game": "warframe",
+      "title": "Steam 全成就",
+      "date": "2026-06-08",
+      "rarity": "传说",
+      "desc": "Steam 库快照：已解锁 193 / 193 个成就（全部完成），累计游玩 1016 小时。",
+      "image": ""
+    },
+    {
+      "game": "warframe",
+      "title": "累计 1016 小时",
+      "date": "2026-06-08",
+      "rarity": "记录",
+      "desc": "Steam 库快照记录的累计游玩时长，最近一次启动 2026-06-08。",
+      "image": ""
+    },
+    {
+      "game": "mhw",
+      "title": "Steam 全成就",
+      "date": "2026-09-10",
+      "rarity": "传说",
+      "desc": "Steam 库快照：已解锁 100 / 100 个成就（全部完成），累计游玩 413.5 小时。",
+      "image": ""
+    },
+    {
+      "game": "mhw",
+      "title": "累计 414 小时",
+      "date": "2026-09-10",
+      "rarity": "记录",
+      "desc": "Steam 库快照记录的累计游玩时长，最近一次启动 2026-09-10。",
+      "image": ""
+    },
+    {
+      "game": "rdr2",
+      "title": "Steam 全成就",
+      "date": "2026-06-08",
+      "rarity": "传说",
+      "desc": "Steam 库快照：已解锁 51 / 51 个成就（全部完成），累计游玩 205.4 小时。",
+      "image": ""
+    },
+    {
+      "game": "rdr2",
+      "title": "累计 205 小时",
+      "date": "2026-06-08",
+      "rarity": "记录",
+      "desc": "Steam 库快照记录的累计游玩时长，最近一次启动 2026-06-08。",
+      "image": ""
+    },
+    {
+      "game": "destiny2",
+      "title": "Steam 全成就",
+      "date": "2026-02-06",
+      "rarity": "传说",
+      "desc": "Steam 库快照：已解锁 23 / 23 个成就（全部完成），累计游玩 184.7 小时。",
+      "image": ""
+    },
+    {
+      "game": "destiny2",
+      "title": "累计 185 小时",
+      "date": "2026-02-06",
+      "rarity": "记录",
+      "desc": "Steam 库快照记录的累计游玩时长，最近一次启动 2026-02-06。",
+      "image": ""
+    }
   ]
 }

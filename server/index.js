@@ -1,9 +1,17 @@
+/**
+ * 站点服务（零依赖 node:http）。
+ * - 静态：dist/ 读取、MIME、ETag、br/gzip 协商、缓存与路径越界防护
+ * - 公开 API：health / stats / search(+popular) / messages / contact / reactions / visit
+ * - 私有 API：/api/auth/* 注册登录，/api/account/* 资料与书签，/api/admin/* 配置、构建、数据
+ * - 安全：统一安全头（CSP 含 Speculation Rules hash）、同源 + JSON 校验、按 IP 限流
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import * as auth from './lib/auth.js';
+import * as store from './lib/store.js';
 import { SPECULATION_CSP_HASH } from '../src/site/speculation.js';
 
 /**
@@ -269,13 +277,55 @@ async function handleApi(req, res, url) {
       return json(res, 429, { error: 'too many requests' });
     }
     const q = url.searchParams.get('q') || '';
+    store.recordSearch(q); // 顺带累计搜索热度，供命令面板的「热门搜索」使用
     return json(res, 200, { q, results: search(q, url.searchParams.get('limit')) });
+  }
+  if (url.pathname === '/api/search/popular') {
+    // 热门搜索：由 /api/search 的查询累加而来，只保留 Top 8。
+    return json(res, 200, { popular: store.popularSearches(8) });
+  }
+  if (url.pathname === '/api/reactions') {
+    // GET 支持单个 target 或逗号分隔的批量 targets（说说/留言列表一次取完，避免 N 次请求）。
+    if (req.method === 'GET') {
+      const single = url.searchParams.get('target');
+      if (single) return json(res, 200, store.reactionCounts(single));
+      const targets = (url.searchParams.get('targets') || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 60);
+      const counts = {};
+      for (const t of targets) counts[t] = store.reactionCounts(t).counts;
+      return json(res, 200, { emojis: store.reactionCounts('__probe__').emojis, counts });
+    }
+    if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
+    // 写表情同样要求同源 + JSON，并按 IP 限流（30 次/分钟）。
+    if (!checkWriteRequest(req, res)) return;
+    if (!allow('react:' + clientIp(req), 30)) return json(res, 429, { error: '操作太频繁，请稍后再试。' });
+    let payload;
+    try { payload = await readBody(req); }
+    catch (err) { return json(res, 400, { error: err.message }); }
+    const target = String(payload.target || '').trim().slice(0, 80);
+    if (!target) return json(res, 400, { error: 'target is required' });
+    try { return json(res, 200, store.addReaction(target, String(payload.emoji || ''))); }
+    catch (err) { return json(res, err.status || 400, { error: err.message }); }
+  }
+  if (url.pathname === '/api/visit') {
+    // 前端上报访问：只收路径，拒绝不以 / 开头的值，限流放宽到 120 次/分钟。
+    if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
+    if (!checkWriteRequest(req, res)) return;
+    if (!allow('visit:' + clientIp(req), 120)) return json(res, 429, { error: 'too many requests' });
+    let payload;
+    try { payload = await readBody(req); }
+    catch (err) { return json(res, 400, { error: err.message }); }
+    const pathname = String(payload.path || '').split('?')[0].slice(0, 200);
+    if (!pathname.startsWith('/')) return json(res, 400, { error: 'path must start with /' });
+    return json(res, 200, { ok: true, total: store.recordVisit(pathname) });
   }
   if (url.pathname === '/api/messages') {
     if (req.method === 'GET') {
       const rawLimit = Number(url.searchParams.get('limit'));
       const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 100) : 100;
-      const items = readInbox().filter((entry) => entry.public === true).slice(0, limit).map(publicMessage);
+      const items = readInbox().filter((entry) => entry.public === true).slice(0, limit).map((entry) => ({
+        ...publicMessage(entry),
+        reactions: store.reactionCounts(`msg:${entry.id}`).counts,
+      }));
       return json(res, 200, { messages: items });
     }
     if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
@@ -317,8 +367,20 @@ async function handleApi(req, res, url) {
     const message = String(payload.message || '').trim().slice(0, 2000);
     if (!name || !message) return json(res, 400, { error: 'name and message are required' });
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json(res, 400, { error: 'invalid email' });
-    fs.appendFileSync(INBOX, `${JSON.stringify({ id: `${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`, at: new Date().toISOString(), name, email, message })}\n`);
-    return json(res, 201, { ok: true });
+    // kind=link 为友链申请：额外校验站点地址，并在后台收件箱里标记类型。
+    const kind = payload.kind === 'link' ? 'link' : 'contact';
+    let website = String(payload.website || '').trim().slice(0, 200);
+    if (kind === 'link') {
+      if (!website) return json(res, 400, { error: '友链申请需要填写站点地址' });
+      if (!/^https?:\/\//i.test(website)) website = `https://${website}`;
+      try {
+        const parsed = new URL(website);
+        if (!/^https?:$/.test(parsed.protocol)) throw new Error('bad');
+        website = parsed.href;
+      } catch { return json(res, 400, { error: '站点地址格式不正确' }); }
+    }
+    fs.appendFileSync(INBOX, `${JSON.stringify({ id: `${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`, at: new Date().toISOString(), name, email, website, kind, message })}\n`);
+    return json(res, 201, { ok: true, kind });
   }
   return json(res, 404, { error: 'not found' });
 }
@@ -586,6 +648,55 @@ async function handleAccountApi(req, res, url) {
       const updated = await auth.changePassword(user.id, body.currentPassword, body.newPassword);
       auth.issueSession(res, updated, req.headers['x-forwarded-proto'] === 'https');
       return json(res, 200, { ok: true, user: updated });
+    }
+
+    if (url.pathname === '/api/account/bookmarks') {
+      // 书签按账号存服务端；游客模式由前端 localStorage 兜底，两端在页面加载时合并。
+      const user = auth.requireUser(req);
+      if (req.method === 'GET') return json(res, 200, { bookmarks: store.getBookmarks(user.id) });
+      if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
+      const body = await readBody(req);
+      const result = store.toggleBookmark(user.id, body);
+      return json(res, 200, result);
+    }
+
+    if (url.pathname === '/api/admin/visits' && req.method === 'GET') {
+      // 后台访问面板：Top 路径 + 近 14 天曲线数据。
+      auth.requireAdmin(req);
+      return json(res, 200, store.visitStats(15));
+    }
+
+    if (url.pathname === '/api/admin/link-health' && req.method === 'GET') {
+      // 只读最近一次 npm run check:external 的巡检结果；未跑过时返回 report:null。
+      auth.requireAdmin(req);
+      return json(res, 200, { report: store.linkHealth() });
+    }
+
+    // 数据导出：只打包可公开的站点数据，不含账号口令哈希与会话密钥。
+    if (url.pathname === '/api/admin/export' && req.method === 'GET') {
+      auth.requireAdmin(req);
+      // 收件箱里的邮箱做掩码，导出的文件分享出去也不会泄露联系人。
+      const read = (name) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', name), 'utf8')); } catch { return null; } };
+      const inbox = readInbox().map((entry) => ({ ...entry, email: entry.email ? '***' : '' }));
+      return json(res, 200, {
+        exportedAt: new Date().toISOString(),
+        note: '不包含账号口令哈希、会话密钥与完整邮箱。',
+        profile: read('profile.json'),
+        moments: read('moments.json'),
+        links: read('links.json'),
+        acg: read('acg.json'),
+        games: read('games.json'),
+        esports: read('esports.json'),
+        esportsLiquipedia: read('esports-liquipedia.json'),
+        achievements: read('achievements.json'),
+        updates: read('updates.json'),
+        reactions: read('reactions.json'),
+        visits: read('visits.json'),
+        searchStats: read('search-stats.json'),
+        bookmarks: read('bookmarks.json'),
+        linkHealth: read('link-health.json'),
+        inbox,
+      });
     }
 
     const admin = auth.requireAdmin(req);

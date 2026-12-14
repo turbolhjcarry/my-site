@@ -1,3 +1,4 @@
+/* Giscus 评论：按主题切换重新注入 iframe，并保持 code-theme 同步。 */
 (function () {
   'use strict';
   var mount = document.getElementById('giscus-thread');

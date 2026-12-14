@@ -1,3 +1,4 @@
+/* 首页岛屿：时钟、数字动画与首屏卡片的客户端增强。 */
 import { render } from 'preact';
 import KnowledgeExplorer from './knowledge.jsx';
 import GameLibrary from './games.jsx';

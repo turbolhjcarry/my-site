@@ -1,3 +1,4 @@
+/* 从 docs/devlog.md 生成更新公告草稿（data/updates.draft.json），--write 才合并进 data/updates.json。 */
 import fs from 'node:fs';
 import path from 'node:path';
 

@@ -2474,3 +2474,10 @@ html[data-theme='light'] .home-now-update { background: rgba(255, 253, 247, 0.7)
   .home-now { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px 18px 2px; }
   .home-now-update { grid-column: auto; }
 }
+
+/* 后台「数据」分区小标题 */
+.admin-sub {
+  margin: 22px 0 10px;
+  font-size: 14px;
+  color: var(--muted);
+}

@@ -1,3 +1,9 @@
+/**
+ * 站点主交互（defer 加载，IIFE 内 'use strict'）。
+ * 负责：主题切换、移动导航、搜索浮层（元数据即时命中 + 正文分片按需加载）、
+ * 键盘快捷键（/ 与 Ctrl+K）与公共的滚动/焦点管理。
+ * 增量功能见 src/client/layers 下各模块，后台逻辑见 admin.js。
+ */
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);

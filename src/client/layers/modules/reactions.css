@@ -1,0 +1,47 @@
+/* 表情回应按钮。 */
+[data-react-target] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.react-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  font: 600 12px/1.5 var(--font-sans);
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.18s var(--ease), color 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.react-btn:hover:not(:disabled),
+.react-btn:focus-visible {
+  color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.react-btn.is-mine {
+  color: var(--accent-soft);
+  background: rgba(2, 158, 235, 0.14);
+  border-color: var(--accent);
+}
+
+.react-btn:disabled {
+  cursor: default;
+  opacity: 0.86;
+}
+
+.react-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+@media print {
+  [data-react-target] { display: none !important; }
+}

@@ -1,3 +1,10 @@
+/**
+ * 全站页面模板（纯函数，返回 { title, desc, section, content } 交给 layout 渲染）。
+ * 索引：首页 / 档案库 / 知识库与分区 / 图谱 / 项目与详情 / 游戏与详情 / 电竞 / 赛事日历 /
+ *      教程 / 成就 / 留言 / 友链（含申请表单）/ 说说 / ACG / 个人 / 更新 / 关于 /
+ *      站点地图 / 标签云 / 账号 / 登录注册 / 后台 / 404。
+ * section 决定该页加载哪一组图层包；noindex 页面不进入 sitemap。
+ */
 import { escapeHtml } from '../core/markdown.js';
 
 const MAINLINE = ['前端', '后端', '框架', '语言', '数据库', '计算机基础', 'DevOps', '大数据', 'Agent', '学习'];
@@ -1189,7 +1196,22 @@ export function linksPage(ctx) {
   const content = `
 <section class="page-head"><h1>友链与参考</h1><p class="page-sub">收录 ${total} 个站点：改造本站时参考过的开源个人站，以及做游戏与电竞内容时查过的公开资源。点击会跳转到外部站点。</p></section>
 ${blocks}
-<section class="band"><p class="radar-note">外部链接内容由各站点作者负责，本站仅作索引与致谢。</p></section>`;
+<section class="band"><p class="radar-note">外部链接内容由各站点作者负责，本站仅作索引与致谢。</p></section>
+<section class="band link-apply">
+  <h2 class="band-title">申请友链</h2>
+  <p class="band-sub">填写后直接进入后台收件箱，审核通过会加入上面的列表。</p>
+  <form class="link-apply-form" id="link-apply-form" novalidate>
+    <label class="link-apply-field"><span>站点名称 *</span><input type="text" name="name" maxlength="60" required autocomplete="organization"></label>
+    <label class="link-apply-field"><span>站点地址 *</span><input type="url" name="website" maxlength="200" required placeholder="https://example.com" autocomplete="url"></label>
+    <label class="link-apply-field"><span>一句话简介 *</span><input type="text" name="message" maxlength="200" required></label>
+    <label class="link-apply-field"><span>联系邮箱（可选）</span><input type="email" name="email" maxlength="120" autocomplete="email"></label>
+    <label class="link-apply-hp" aria-hidden="true"><span>请勿填写</span><input type="text" name="hp" tabindex="-1" autocomplete="off"></label>
+    <div class="link-apply-actions">
+      <button type="submit" class="link-apply-submit">提交申请</button>
+      <p class="link-apply-status" id="link-apply-status" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+</section>`;
   return renderPageWrap(ctx, {
     title: '友链与参考 · ' + ctx.profile.site.title,
     desc: '开源个人站灵感来源与游戏电竞数据资源索引。',
@@ -1586,6 +1608,7 @@ export function adminPage(ctx) {
   <button type="button" class="admin-tab" data-tab="inbox">留言</button>
   <button type="button" class="admin-tab" data-tab="config">站点配置</button>
   <button type="button" class="admin-tab" data-tab="build">构建</button>
+  <button type="button" class="admin-tab" data-tab="data">数据</button>
 </nav>
 <section class="admin-panel" data-panel="overview">
   <div class="admin-stats">
@@ -1619,6 +1642,22 @@ export function adminPage(ctx) {
   <p class="admin-hint">触发一次完整构建，日志实时回显；构建状态：<b id="build-status">待命</b></p>
   <button class="btn btn-primary" type="button" id="build-run">重新构建</button>
   <pre class="admin-log" id="build-log"></pre>
+</section>
+<section class="admin-panel" data-panel="data" hidden>
+  <p class="admin-hint">访问统计来自前端上报（<code>/api/visit</code>），只记录路径与次数，不记录访客身份。</p>
+  <div class="admin-stats">
+    <div><span>累计访问</span><b id="visit-total">—</b></div>
+    <div><span>近 14 天</span><b id="visit-days">—</b></div>
+  </div>
+  <h2 class="admin-sub">热门页面</h2>
+  <div class="admin-list" id="visit-top"><p class="admin-empty">加载中…</p></div>
+  <h2 class="admin-sub">数据导出</h2>
+  <p class="admin-hint">打包站点数据（配置、说说、留言、回应、访问与搜索统计），不含账号口令哈希与会话密钥。</p>
+  <button class="btn btn-primary" type="button" id="export-run">导出 JSON</button>
+  <p class="auth-ok" id="export-msg" hidden></p>
+  <h2 class="admin-sub">外链巡检</h2>
+  <p class="admin-hint">在仓库目录执行 <code>npm run check:external</code> 后刷新本页，可查看最近一次巡检结果。</p>
+  <div class="admin-list" id="link-health"><p class="admin-empty">加载中…</p></div>
 </section>`;
   return renderPageWrap(ctx, {
     title: '后台管理',
@@ -1656,6 +1695,7 @@ export function momentsPage(ctx) {
   <p class="moment-text">${escapeHtml(m.text)}</p>
   ${images ? `<div class="moment-images">${images}</div>` : ''}
   ${tags ? `<div class="moment-tags">${tags}</div>` : ''}
+  <div class="moment-reactions" data-react-target="moment:${m.id}"></div>
   ${adminUi ? `<div class="moment-actions" data-moment-actions hidden>
     <button type="button" class="moment-act" data-moment-edit>编辑</button>
     <button type="button" class="moment-act moment-act-danger" data-moment-delete>删除</button>
@@ -1735,6 +1775,220 @@ ${adminUi ? `<div class="moment-editor" id="moment-editor" hidden>
     desc: '一些碎碎念，随手记。',
     section: 'moments',
     bodyClass: 'page-moments',
+    content,
+  });
+}
+
+/* ---------- HTML 站点地图 ---------- */
+export function siteMapPage(ctx) {
+  const url = ctx.url;
+  const notes = ctx.orderedNotes || ctx.notes || [];
+  const byTop = new Map();
+  for (const n of notes) {
+    const top = n.folder ? n.folder.split('/')[0] : '未分区';
+    if (!byTop.has(top)) byTop.set(top, []);
+    byTop.get(top).push(n);
+  }
+  const fixed = [
+    ['站点', [
+      [url(), '主页'],
+      [url('about') + '.html', '关于'],
+      [url('archive') + '.html', '档案库'],
+      [url('updates') + '.html', '更新日志'],
+      [url('sitemap') + '.html', '站点地图'],
+      [url('tags') + '/', '标签云'],
+    ]],
+    ['内容', [
+      [url('knowledge') + '/', '知识库'],
+      [url('graph') + '/', '知识图谱'],
+      [url('tutorials') + '/', '教程'],
+      [url('projects') + '/', '项目档案'],
+    ]],
+    ['个人', [
+      [url('games') + '/', '游戏库'],
+      [url('esports') + '/', '电竞百科'],
+      [url('esports', 'calendar') + '.html', '赛事日历'],
+      [url('achievements') + '/', '游戏成就'],
+      [url('acg') + '/', 'ACG'],
+      [url('private') + '.html', '个人页'],
+    ]],
+    ['互动', [
+      [url('links') + '/', '友链与参考'],
+      [url('messages') + '/', '留言板'],
+      [url('moments') + '/', '说说'],
+    ]],
+  ];
+  const fixedHtml = fixed.map(([title, links]) => `
+<section class="band">
+  <h2 class="band-title">${escapeHtml(title)}</h2>
+  <ul class="sitemap-list">${links.map(([href, label]) => `<li><a href="${href}">${escapeHtml(label)}</a></li>`).join('')}</ul>
+</section>`).join('');
+
+  const notesHtml = byTop.size
+    ? [...byTop.entries()].map(([top, list]) => `
+<section class="band">
+  <h2 class="band-title">笔记 · ${escapeHtml(top)}<span class="sitemap-count">${list.length}</span></h2>
+  <ul class="sitemap-list">${list.map((n) => `<li><a href="${noteUrl(ctx, n.id)}">${escapeHtml(n.title || n.base)}</a></li>`).join('')}</ul>
+</section>`).join('')
+    : '<section class="band"><h2 class="band-title">笔记</h2><p class="band-sub">当前为无笔记模式：配置知识库后重新构建，这里会列出全部笔记。</p></section>';
+
+  const projects = ctx.projects || [];
+  const projectsHtml = projects.length ? `
+<section class="band">
+  <h2 class="band-title">项目<span class="sitemap-count">${projects.length}</span></h2>
+  <ul class="sitemap-list">${projects.map((p) => `<li><a href="${url('projects', p.slug)}.html">${escapeHtml(p.display || p.name)}</a></li>`).join('')}</ul>
+</section>` : '';
+
+  const games = ctx.games || [];
+  const gamesHtml = games.length ? `
+<section class="band">
+  <h2 class="band-title">游戏<span class="sitemap-count">${games.length}</span></h2>
+  <ul class="sitemap-list sitemap-list--dense">${games.map((g) => `<li><a href="${g.href}">${escapeHtml(g.name)}</a></li>`).join('')}</ul>
+</section>` : '';
+
+  const content = `
+<section class="page-head">
+  <p class="eyebrow">SITEMAP / 站点地图</p>
+  <h1>站点地图</h1>
+  <p class="page-sub">站内全部页面的扁平索引，方便快速跳转与检索引擎抓取。机器可读版本见 <a href="${url('sitemap.xml')}">sitemap.xml</a>。</p>
+</section>
+${fixedHtml}
+${notesHtml}
+${projectsHtml}
+${gamesHtml}`;
+  return renderPageWrap(ctx, {
+    title: '站点地图 · ' + ctx.profile.site.title,
+    desc: '站内全部页面索引。',
+    section: 'sitemap',
+    bodyClass: 'page-sitemap',
+    content,
+  });
+}
+
+/* ---------- 标签云 ---------- */
+export function tagsPage(ctx) {
+  const notes = ctx.orderedNotes || ctx.notes || [];
+  const map = new Map();
+  for (const n of notes) {
+    for (const t of (n.tags || [])) {
+      if (String(t).startsWith('图谱/')) continue;
+      if (!map.has(t)) map.set(t, []);
+      map.get(t).push(n);
+    }
+  }
+  const tags = [...map.entries()].sort((a, b) => b[1].length - a[1].length || String(a[0]).localeCompare(String(b[0]), 'zh'));
+  const max = tags.length ? tags[0][1].length : 1;
+
+  const cloud = tags.length ? `<div class="tag-cloud">${tags.map(([tag, list]) => {
+    const weight = 1 + Math.round((list.length / max) * 4);
+    return `<a class="tag-cloud-item" href="#tag-${encodeURIComponent(tag)}" style="--tag-weight:${weight}">${escapeHtml(tag)}<span>${list.length}</span></a>`;
+  }).join('')}</div>` : '';
+
+  const groups = tags.map(([tag, list]) => `
+<section class="band tag-band" id="tag-${encodeURIComponent(tag)}">
+  <h2 class="band-title">${escapeHtml(tag)}<span class="sitemap-count">${list.length}</span></h2>
+  <ul class="sitemap-list">${list.map((n) => `<li><a href="${noteUrl(ctx, n.id)}">${escapeHtml(n.title || n.base)}</a><em>${escapeHtml(n.folder || '')}</em></li>`).join('')}</ul>
+</section>`).join('');
+
+  const content = `
+<section class="page-head">
+  <p class="eyebrow">TAGS / 标签</p>
+  <h1>标签云</h1>
+  <p class="page-sub">${tags.length ? `共 ${tags.length} 个标签、${notes.length} 篇笔记；字号越大代表笔记越多。` : '当前为无笔记模式：配置知识库后重新构建，这里会按标签汇总全部笔记。'}</p>
+</section>
+${cloud ? `<section class="band">${cloud}</section>` : ''}
+${groups}`;
+  return renderPageWrap(ctx, {
+    title: '标签云 · ' + ctx.profile.site.title,
+    desc: '按标签汇总的笔记索引。',
+    section: 'tags',
+    bodyClass: 'page-tags',
+    content,
+  });
+}
+
+/* ---------- 赛事日历 ---------- */
+/** 从赛事周期文案里解析月份：支持「每年 10–11 月」「每年 5 月」「每年夏季」。 */
+export function eventMonths(cycle) {
+  const text = String(cycle || '');
+  if (/全年/.test(text)) return [];
+  if (/夏季/.test(text)) return [6, 7, 8];
+  if (/冬季/.test(text)) return [12, 1];
+  const range = text.match(/(\d{1,2})\s*[–\-~至]\s*(\d{1,2})\s*月/);
+  if (range) {
+    const a = Number(range[1]);
+    const b = Number(range[2]);
+    if (a >= 1 && a <= 12 && b >= 1 && b <= 12) {
+      const out = [];
+      for (let m = a; m !== b; m = (m % 12) + 1) out.push(m);
+      out.push(b);
+      return out;
+    }
+  }
+  const single = text.match(/(\d{1,2})\s*月/);
+  if (single) {
+    const m = Number(single[1]);
+    if (m >= 1 && m <= 12) return [m];
+  }
+  return [];
+}
+
+export function calendarPage(ctx) {
+  const e = ctx.esports || { titles: [], events: [] };
+  const titleByKey = new Map((e.titles || []).map((t) => [t.key, t]));
+  const months = Array.from({ length: 12 }, (_, i) => i + 1);
+  const buckets = new Map(months.map((m) => [m, []]));
+  const undated = [];
+  for (const ev of e.events || []) {
+    const ms = eventMonths(ev.cycle);
+    if (!ms.length) { undated.push(ev); continue; }
+    for (const m of ms) buckets.get(m).push(ev);
+  }
+  const rows = months.map((m) => {
+    const list = buckets.get(m);
+    if (!list.length) return '';
+    return `
+<section class="band cal-band">
+  <h2 class="band-title">${m} 月<span class="sitemap-count">${list.length}</span></h2>
+  <div class="cal-grid">${list.map((ev) => {
+    const t = titleByKey.get(ev.title);
+    return `<article class="cal-card">
+      <div class="cal-top"><span class="cal-tier">${escapeHtml(ev.tier || '-')}</span><span class="cal-title">${escapeHtml(t ? t.name : ev.title)}</span></div>
+      <h3>${escapeHtml(ev.name)}</h3>
+      <p class="cal-cycle">${escapeHtml(ev.cycle || '')}</p>
+      <p class="cal-desc">${escapeHtml(ev.desc || '')}</p>
+    </article>`;
+  }).join('')}</div>
+</section>`;
+  }).join('');
+
+  const undatedHtml = undated.length ? `
+<section class="band">
+  <h2 class="band-title">全年 / 未定期<span class="sitemap-count">${undated.length}</span></h2>
+  <div class="cal-grid">${undated.map((ev) => {
+    const t = titleByKey.get(ev.title);
+    return `<article class="cal-card">
+      <div class="cal-top"><span class="cal-tier">${escapeHtml(ev.tier || '-')}</span><span class="cal-title">${escapeHtml(t ? t.name : ev.title)}</span></div>
+      <h3>${escapeHtml(ev.name)}</h3>
+      <p class="cal-cycle">${escapeHtml(ev.cycle || '')}</p>
+      <p class="cal-desc">${escapeHtml(ev.desc || '')}</p>
+    </article>`;
+  }).join('')}</div>
+</section>` : '';
+
+  const content = `
+<section class="page-head">
+  <p class="eyebrow">CALENDAR / 赛事日历</p>
+  <h1>赛事日历</h1>
+  <p class="page-sub">按月份排布的赛事周期一览。月份由「赛事周期」文案解析得到，<strong>为估算值，非官方赛程</strong>；可下载 <a href="${ctx.url('esports', 'calendar.ics')}">calendar.ics</a> 导入日历应用。</p>
+</section>
+${rows}
+${undatedHtml}`;
+  return renderPageWrap(ctx, {
+    title: '赛事日历 · ' + ctx.profile.site.title,
+    desc: '按月份排布的电竞赛事周期一览。',
+    section: 'calendar',
+    bodyClass: 'page-calendar',
     content,
   });
 }

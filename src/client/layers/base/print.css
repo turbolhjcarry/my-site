@@ -1,0 +1,56 @@
+/* 打印样式：隐藏导航与悬浮控件，正文转白底黑字，链接附上地址。 */
+@media print {
+  :root {
+    --bg: #fff !important;
+    --text: #000 !important;
+    --muted: #333 !important;
+    --line: #ccc !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  header,
+  nav,
+  footer,
+  .topbar,
+  .site-nav,
+  .reading-progress,
+  .back-to-top,
+  .reading-prefs,
+  .cmd-palette,
+  .lightbox,
+  .search-overlay,
+  .skip-link,
+  button:not(.print-keep) {
+    display: none !important;
+  }
+
+  main {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    color: #444;
+  }
+
+  pre,
+  blockquote,
+  img,
+  table {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  h1, h2, h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}

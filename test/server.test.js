@@ -1,3 +1,4 @@
+/* 服务端纯函数测试：Cookie 解析与登录限流（不启动真实服务，避免污染 data/）。 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCookies, rateLimit } from '../server/lib/auth.js';

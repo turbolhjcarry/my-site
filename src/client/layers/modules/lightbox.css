@@ -1,0 +1,57 @@
+/* 图片灯箱。 */
+.prose img.is-zoomable,
+.tutorial-body img.is-zoomable,
+.private-body img.is-zoomable,
+.side-body img.is-zoomable {
+  cursor: zoom-in;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgba(3, 8, 18, 0.86);
+  backdrop-filter: blur(6px);
+}
+
+.lightbox-img {
+  max-width: min(92vw, 1280px);
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  cursor: zoom-out;
+}
+
+.lightbox-cap {
+  max-width: min(88vw, 900px);
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.lightbox-close {
+  padding: 6px 14px;
+  font: 600 12px/1.4 var(--font-sans);
+  color: var(--text);
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.lightbox-close:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-soft);
+}
+
+@media print {
+  .lightbox { display: none !important; }
+}

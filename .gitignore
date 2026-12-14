@@ -12,6 +12,12 @@ data/session.secret
 .vault/
 .workbuddy/
 data/updates.draft.json
+data/reactions.json
+data/visits.json
+data/search-stats.json
+data/bookmarks.json
+data/link-health.json
+data/staging/
 data/privacy.local.json
 # 本地 IDE / 验证产物
 .arts/

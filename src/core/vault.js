@@ -1,3 +1,10 @@
+/**
+ * 知识库扫描：读取 vault 目录下的 .md，解析 frontmatter 与标题。
+ * - 跳过以 . 开头的目录（.obsidian 等）
+ * - 收录指向文件的符号链接（Dirent.isFile() 对符号链接为 false）
+ * - 标题兜底顺序：首个 H1 → 文件名
+ * createLinkIndex 负责 Obsidian 式四级链接解析（整路径 → 文件夹索引 → 文件名 → 别名）。
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import { splitFrontmatter, slugify } from './markdown.js';

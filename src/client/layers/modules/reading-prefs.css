@@ -1,0 +1,104 @@
+/* 阅读设置：悬浮入口 + 小面板；设置通过 data 属性作用到正文容器。 */
+.prose,
+.tutorial-body,
+.private-body,
+.side-body {
+  font-size: var(--reading-size, 1rem);
+  line-height: var(--reading-leading, 1.8);
+}
+
+html[data-reading-size='s'] { --reading-size: 0.94rem; }
+html[data-reading-size='m'] { --reading-size: 1rem; }
+html[data-reading-size='l'] { --reading-size: 1.12rem; }
+
+html[data-reading-leading='tight'] { --reading-leading: 1.65; }
+html[data-reading-leading='normal'] { --reading-leading: 1.8; }
+html[data-reading-leading='loose'] { --reading-leading: 2.05; }
+
+html[data-reading-width='narrow'] .prose,
+html[data-reading-width='narrow'] .tutorial-body,
+html[data-reading-width='narrow'] .private-body {
+  max-width: 46rem;
+}
+
+.reading-prefs {
+  position: fixed;
+  left: 20px;
+  bottom: 22px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.reading-prefs-toggle {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font: 700 14px/1 var(--font-sans);
+  color: var(--text);
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.reading-prefs-toggle:hover,
+.reading-prefs-toggle:focus-visible {
+  color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.reading-prefs-panel {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+.reading-prefs-panel[hidden] { display: none; }
+
+.reading-prefs-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reading-prefs-label {
+  min-width: 34px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.reading-prefs-group {
+  display: flex;
+  gap: 6px;
+}
+
+.reading-prefs-opt {
+  padding: 5px 12px;
+  font: 600 12px/1.4 var(--font-sans);
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.reading-prefs-opt[aria-pressed='true'] {
+  color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+@media (max-width: 600px) {
+  .reading-prefs { left: 12px; bottom: 16px; }
+}
+
+@media print {
+  .reading-prefs { display: none !important; }
+}

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-20",
+  "updated": "2026-12-14",
   "note": "个人游戏库：评分与状态为主观记录，发行信息为公开事实。",
   "games": [
     {
@@ -7,15 +7,27 @@
       "name": "女神异闻录 3 Reload",
       "en": "Persona 3 Reload",
       "short": "P3R",
-      "genres": ["JRPG", "回合制"],
-      "platforms": ["PS5", "Xbox", "PC"],
+      "genres": [
+        "JRPG",
+        "回合制"
+      ],
+      "platforms": [
+        "PS5",
+        "Xbox",
+        "PC"
+      ],
       "year": 2024,
       "developer": "Atlus",
       "status": "已通关",
       "rating": 9.4,
       "hours": 85,
       "accent": "#2f7fe0",
-      "tags": ["剧情", "音乐", "校园", "本站主题"],
+      "tags": [
+        "剧情",
+        "音乐",
+        "校园",
+        "本站主题"
+      ],
       "desc": "2009 年经典 JRPG 的完全重制。白天上学、夜晚潜入影时间，在限时里把羁绊与战斗两条线同时推进。",
       "review": "美术、音乐和节奏都踩在点上。Memento Mori 的意象直接成了本站的视觉母题。",
       "link": "https://www.atlus.com/p3r/"
@@ -25,15 +37,26 @@
       "name": "艾尔登法环",
       "en": "Elden Ring",
       "short": "ER",
-      "genres": ["动作角色扮演", "开放世界"],
-      "platforms": ["PC", "PS5", "Xbox"],
+      "genres": [
+        "动作角色扮演",
+        "开放世界"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox"
+      ],
       "year": 2022,
       "developer": "FromSoftware",
       "status": "已通关",
       "rating": 9.3,
       "hours": 126,
       "accent": "#c6a15b",
-      "tags": ["魂系", "探索", "高难度"],
+      "tags": [
+        "魂系",
+        "探索",
+        "高难度"
+      ],
       "desc": "开放世界与魂系战斗的结合。没有任务指引，地图本身就是叙事，路线选择比数值成长更重要。",
       "review": "第一次在开放世界里感到「迷路本身是内容」。史东薇尔城的垂直结构至今记得。",
       "link": "https://www.bandainamcoent.com/games/elden-ring"
@@ -43,15 +66,25 @@
       "name": "反恐精英 2",
       "en": "Counter-Strike 2",
       "short": "CS2",
-      "genres": ["FPS", "竞技"],
-      "platforms": ["PC"],
+      "genres": [
+        "FPS",
+        "竞技"
+      ],
+      "platforms": [
+        "PC"
+      ],
       "year": 2023,
       "developer": "Valve",
       "status": "在玩",
-      "rating": 9.0,
+      "rating": 9,
       "hours": 640,
       "accent": "#d99b34",
-      "tags": ["FPS", "电竞", "道具", "预瞄"],
+      "tags": [
+        "FPS",
+        "电竞",
+        "道具",
+        "预瞄"
+      ],
       "desc": "CS:GO 的续作，Source 2 引擎重制。抛投物体积烟雾、动态枪声与子刷新率Tick，让旧地图的道具点位全部重写。",
       "review": "信息战的天花板。练道具和练枪 equally important，是少数越打越觉得自己笨的游戏。",
       "link": "https://www.counter-strike.net/"
@@ -61,15 +94,27 @@
       "name": "无畏契约",
       "en": "VALORANT",
       "short": "VAL",
-      "genres": ["FPS", "战术射击"],
-      "platforms": ["PC", "PS5", "Xbox"],
+      "genres": [
+        "FPS",
+        "战术射击"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox"
+      ],
       "year": 2020,
       "developer": "Riot Games",
       "status": "在玩",
       "rating": 8.6,
       "hours": 230,
       "accent": "#ff4655",
-      "tags": ["FPS", "电竞", "特工", "技能协同"],
+      "tags": [
+        "FPS",
+        "电竞",
+        "特工",
+        "技能协同"
+      ],
       "desc": "5v5 战术射击，枪械手感与特工技能各占一半。经济系统、技能循环和执行节奏构成主要决策层。",
       "review": "比 CS 多一层技能博弈，比 Overwatch 多一层枪法门槛。打排位最适合练沟通。",
       "link": "https://playvalorant.com/"
@@ -79,15 +124,26 @@
       "name": "赛博朋克 2077",
       "en": "Cyberpunk 2077",
       "short": "CP77",
-      "genres": ["开放世界", "角色扮演"],
-      "platforms": ["PC", "PS5", "Xbox"],
+      "genres": [
+        "开放世界",
+        "角色扮演"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox"
+      ],
       "year": 2020,
       "developer": "CD PROJEKT RED",
       "status": "已通关",
       "rating": 8.8,
       "hours": 98,
       "accent": "#e8d44d",
-      "tags": ["赛博朋克", "夜之城", "剧情"],
+      "tags": [
+        "赛博朋克",
+        "夜之城",
+        "剧情"
+      ],
       "desc": "夜之城的开放世界 RPG。义体改造、黑客入侵与枪战三条成长线，任务设计在同类里少见地敢给玩家不同的道德出口。",
       "review": "首发风波之后靠更新把口碑拉了回来。夜之城的霓虹和雨夜氛围值得单独打分。",
       "link": "https://www.cyberpunk.net/"
@@ -97,15 +153,26 @@
       "name": "博德之门 3",
       "en": "Baldur's Gate 3",
       "short": "BG3",
-      "genres": ["CRPG", "回合制"],
-      "platforms": ["PC", "PS5", "Xbox"],
+      "genres": [
+        "CRPG",
+        "回合制"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox"
+      ],
       "year": 2023,
       "developer": "Larian Studios",
       "status": "在玩",
       "rating": 9.1,
       "hours": 64,
       "accent": "#b08b52",
-      "tags": ["D&D", "剧情", "自由度"],
+      "tags": [
+        "D&D",
+        "剧情",
+        "自由度"
+      ],
       "desc": "基于龙与地下城 5e 规则的 CRPG。掷骰判定贯穿对话与战斗，几乎所有关卡都存在三条以上的解法。",
       "review": "把桌游的「规则感」完整搬进电子游戏。一周目已经二周目冲动，但实在太长了。",
       "link": "https://baldursgate3.game/"
@@ -115,15 +182,27 @@
       "name": "毁灭战士：永恒",
       "en": "DOOM Eternal",
       "short": "DOOM",
-      "genres": ["FPS", "动作"],
-      "platforms": ["PC", "PS5", "Xbox", "Switch"],
+      "genres": [
+        "FPS",
+        "动作"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox",
+        "Switch"
+      ],
       "year": 2020,
       "developer": "id Software",
       "status": "已通关",
       "rating": 8.9,
       "hours": 38,
       "accent": "#d44b3a",
-      "tags": ["FPS", "快节奏", " resource management"],
+      "tags": [
+        "FPS",
+        "快节奏",
+        " resource management"
+      ],
       "desc": "把「移动即生存」写到极致的 FPS。锯肉机补弹药、火焰弹补护甲、冲刺躲火箭，进攻就是最好的防御。",
       "review": "打完像做了一场高强度有氧。节奏设计干净得不像 2020 年的游戏。",
       "link": "https://www.doomgame.com/"
@@ -133,15 +212,24 @@
       "name": "黑神话：悟空",
       "en": "Black Myth: Wukong",
       "short": "BMW",
-      "genres": ["动作角色扮演"],
-      "platforms": ["PC", "PS5"],
+      "genres": [
+        "动作角色扮演"
+      ],
+      "platforms": [
+        "PC",
+        "PS5"
+      ],
       "year": 2024,
       "developer": "游戏科学",
       "status": "已通关",
-      "rating": 9.0,
+      "rating": 9,
       "hours": 62,
       "accent": "#b8863c",
-      "tags": ["国产", "神话", "动作"],
+      "tags": [
+        "国产",
+        "神话",
+        "动作"
+      ],
       "desc": "以西游记为底本的买断制动作游戏。棍法三段蓄力与法术构筑形成攻防切换，关卡美术大量取景中国古建筑。",
       "review": "美术与关卡完成度超出预期。后期数值曲线有点陡，但打完天命人的结局值得。",
       "link": "https://www.heishenhua.com/"
@@ -151,15 +239,24 @@
       "name": "英雄联盟",
       "en": "League of Legends",
       "short": "LOL",
-      "genres": ["MOBA", "竞技"],
-      "platforms": ["PC"],
+      "genres": [
+        "MOBA",
+        "竞技"
+      ],
+      "platforms": [
+        "PC"
+      ],
       "year": 2009,
       "developer": "Riot Games",
       "status": "在玩",
       "rating": 8.1,
       "hours": 520,
       "accent": "#c8a45c",
-      "tags": ["MOBA", "电竞", "排位"],
+      "tags": [
+        "MOBA",
+        "电竞",
+        "排位"
+      ],
       "desc": "5v5 MOBA。分路、视野、资源刷新与团战站位构成一套完整的策略层，版本更替会持续重塑英雄强度与打法。",
       "review": "玩了太久，已经从游戏变成一种社交方式。看比赛比自己打更有意思。",
       "link": "https://www.leagueoflegends.com/"
@@ -169,15 +266,24 @@
       "name": "Dota 2",
       "en": "Dota 2",
       "short": "DOTA",
-      "genres": ["MOBA", "竞技"],
-      "platforms": ["PC"],
+      "genres": [
+        "MOBA",
+        "竞技"
+      ],
+      "platforms": [
+        "PC"
+      ],
       "year": 2013,
       "developer": "Valve",
       "status": "想玩",
       "rating": 8.4,
       "hours": 18,
       "accent": "#b23b30",
-      "tags": ["MOBA", "电竞", "高门槛"],
+      "tags": [
+        "MOBA",
+        "电竞",
+        "高门槛"
+      ],
       "desc": "Valve 接手冰蛙地图后的 MOBA。基础设施复杂：反补、卡兵、符点、肉山坑与真假眼，学习曲线长期被戏称「四百小时起步」。",
       "review": "系统性深度惊人，但入坑成本同样惊人。先从看 TI 开始。",
       "link": "https://www.dota2.com/"
@@ -187,15 +293,27 @@
       "name": "Apex 英雄",
       "en": "Apex Legends",
       "short": "APEX",
-      "genres": ["大逃杀", "FPS"],
-      "platforms": ["PC", "PS5", "Xbox", "Switch"],
+      "genres": [
+        "大逃杀",
+        "FPS"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox",
+        "Switch"
+      ],
       "year": 2019,
       "developer": "Respawn Entertainment",
       "status": "在玩",
       "rating": 8.3,
       "hours": 175,
       "accent": "#d94c4c",
-      "tags": ["FPS", "大逃杀", "身法"],
+      "tags": [
+        "FPS",
+        "大逃杀",
+        "身法"
+      ],
       "desc": "带角色技能的大逃杀。滑铲、绳索与身法系统让移动本身成为战斗技巧，Ping 系统把沟通成本压到很低。",
       "review": "单人排队也能靠标记系统打出配合。身法上限高到离谱。",
       "link": "https://www.ea.com/games/apex-legends"
@@ -205,15 +323,27 @@
       "name": "哈迪斯",
       "en": "Hades",
       "short": "HADES",
-      "genres": ["Roguelike", "动作"],
-      "platforms": ["PC", "PS5", "Xbox", "Switch"],
+      "genres": [
+        "Roguelike",
+        "动作"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox",
+        "Switch"
+      ],
       "year": 2020,
       "developer": "Supergiant Games",
       "status": "已通关",
-      "rating": 9.0,
+      "rating": 9,
       "hours": 48,
       "accent": "#c0483a",
-      "tags": ["Roguelike", "剧情", "音乐"],
+      "tags": [
+        "Roguelike",
+        "剧情",
+        "音乐"
+      ],
       "desc": "把叙事融进 Roguelike 死亡循环：每次逃出冥界都会推进角色关系，失败本身也是剧情的一部分。",
       "review": "「再跑一把」的动机被剧情和音乐同时拉满，是最会做留存的单机。",
       "link": "https://www.supergiantgames.com/games/hades/"
@@ -223,15 +353,24 @@
       "name": "塞尔达传说：王国之泪",
       "en": "The Legend of Zelda: Tears of the Kingdom",
       "short": "TOTK",
-      "genres": ["开放世界", "动作冒险"],
-      "platforms": ["Switch"],
+      "genres": [
+        "开放世界",
+        "动作冒险"
+      ],
+      "platforms": [
+        "Switch"
+      ],
       "year": 2023,
       "developer": "Nintendo",
       "status": "已通关",
       "rating": 9.2,
       "hours": 108,
       "accent": "#4f9e6b",
-      "tags": ["探索", "建造", "物理"],
+      "tags": [
+        "探索",
+        "建造",
+        "物理"
+      ],
       "desc": "在旷野之息基础上加入通天术、究极手与余料建造，把「玩家自己造解法」推到新高度。",
       "review": "神庙仍是解谜天花板，但真正好玩的是把木板、风扇和炸药拼成一辆车。",
       "link": "https://www.zelda.com/tears-of-the-kingdom/"
@@ -241,15 +380,26 @@
       "name": "侠盗猎车手 V",
       "en": "Grand Theft Auto V",
       "short": "GTA V",
-      "genres": ["开放世界", "动作冒险"],
-      "platforms": ["PC", "PS5", "Xbox"],
+      "genres": [
+        "开放世界",
+        "动作冒险"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox"
+      ],
       "year": 2013,
       "developer": "Rockstar Games",
       "status": "已通关",
       "rating": 8.7,
       "hours": 84,
       "accent": "#7f9fc4",
-      "tags": ["开放世界", "剧情", "沙盒"],
+      "tags": [
+        "开放世界",
+        "剧情",
+        "沙盒"
+      ],
       "desc": "洛圣都的开放世界沙盒。三条主线的多主角叙事、细节密度极高的城市，以及至今仍在进化的线上模式。",
       "review": "十年的游戏，城市的细节还是很少有人做得过。开车听电台能耗一下午。",
       "link": "https://www.rockstargames.com/GTAV"
@@ -259,15 +409,25 @@
       "name": "星空",
       "en": "Starfield",
       "short": "STAR",
-      "genres": ["角色扮演", "太空模拟"],
-      "platforms": ["PC", "Xbox"],
+      "genres": [
+        "角色扮演",
+        "太空模拟"
+      ],
+      "platforms": [
+        "PC",
+        "Xbox"
+      ],
       "year": 2023,
       "developer": "Bethesda Game Studios",
       "status": "想玩",
       "rating": 7.8,
       "hours": 0,
       "accent": "#5c7fa8",
-      "tags": ["太空", "开放世界", "B社"],
+      "tags": [
+        "太空",
+        "开放世界",
+        "B社"
+      ],
       "desc": "Bethesda 的太空题材 RPG。上千颗可探索星球、飞船自定义与据点建造，把「探索」从地表扩展到星系。",
       "review": "想玩但还没排上队。等一次大的更新再入坑。",
       "link": "https://starfield.bethesda.net/"
@@ -277,18 +437,620 @@
       "name": "双人成行",
       "en": "It Takes Two",
       "short": "ITT",
-      "genres": ["合作", "动作冒险"],
-      "platforms": ["PC", "PS5", "Xbox", "Switch"],
+      "genres": [
+        "合作",
+        "动作冒险"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox",
+        "Switch"
+      ],
       "year": 2021,
       "developer": "Hazelight Studios",
       "status": "已通关",
       "rating": 9.1,
       "hours": 16,
       "accent": "#e08a5c",
-      "tags": ["双人", "解谜", "平台跳跃"],
+      "tags": [
+        "双人",
+        "解谜",
+        "平台跳跃"
+      ],
       "desc": "必须两人合作的平台动作游戏。每个关卡都换一套机制，两人能力互补，沟通本身就是玩法。",
       "review": "好看、好笑、好累。十六个小时里几乎没有一关是凑数的。",
       "link": "https://www.ea.com/games/it-takes-two"
+    },
+    {
+      "slug": "warframe",
+      "name": "星际战甲",
+      "en": "Warframe",
+      "short": "WRF",
+      "genres": [
+        "刷宝射击",
+        "动作角色扮演",
+        "合作"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox",
+        "Switch"
+      ],
+      "year": 2013,
+      "developer": "Digital Extremes",
+      "status": "主力",
+      "rating": null,
+      "hours": 1016,
+      "accent": "#2ea8c8",
+      "tags": [
+        "免费开玩",
+        "第三人称射击",
+        "战甲",
+        "跨平台联机",
+        "科幻"
+      ],
+      "desc": "免费的第三人称动作射击网游。玩家操控战甲在始源星系各星球执行任务，通过刷取武器与模组改造装备，剧情任务与集团系统持续更新，支持跨平台联机。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/230410/",
+      "appid": 230410
+    },
+    {
+      "slug": "monster-hunter-world",
+      "name": "怪物猎人：世界",
+      "en": "Monster Hunter: World",
+      "short": "MHW",
+      "genres": [
+        "动作角色扮演",
+        "开放世界",
+        "合作"
+      ],
+      "platforms": [
+        "PC",
+        "PS4",
+        "Xbox"
+      ],
+      "year": 2018,
+      "developer": "CAPCOM Co., Ltd.",
+      "status": "主力",
+      "rating": null,
+      "hours": 413.5,
+      "accent": "#c96f2e",
+      "tags": [
+        "狩猎",
+        "共斗",
+        "素材制作",
+        "大型怪物",
+        "资料片"
+      ],
+      "desc": "卡普空的动作狩猎游戏。玩家在五张生态地图上追踪并讨伐大型怪物，用掉落素材制作武器防具；大型资料片《冰原》将等级上限扩展到大师级。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/582010/",
+      "appid": 582010
+    },
+    {
+      "slug": "red-dead-redemption-2",
+      "name": "荒野大镖客：救赎2",
+      "en": "Red Dead Redemption 2",
+      "short": "RDR2",
+      "genres": [
+        "开放世界",
+        "动作冒险"
+      ],
+      "platforms": [
+        "PC",
+        "PS4",
+        "Xbox"
+      ],
+      "year": 2018,
+      "developer": "Rockstar Games",
+      "status": "主力",
+      "rating": null,
+      "hours": 205.4,
+      "accent": "#b8322a",
+      "tags": [
+        "西部",
+        "剧情",
+        "帮派",
+        "拟真",
+        "线上模式"
+      ],
+      "desc": "以 1899 年美国西部为背景的开放世界动作冒险。剧情围绕范德林德帮派逃亡展开，狩猎、钓鱼、抢劫与营地经营构成主线之外的可选内容，含线上模式。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/",
+      "appid": 1174180
+    },
+    {
+      "slug": "destiny-2",
+      "name": "命运2",
+      "en": "Destiny 2",
+      "short": "DEST2",
+      "genres": [
+        "FPS",
+        "刷宝射击",
+        "合作"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox"
+      ],
+      "year": 2017,
+      "developer": "Bungie",
+      "status": "常玩",
+      "rating": null,
+      "hours": 184.7,
+      "accent": "#d9a441",
+      "tags": [
+        "科幻",
+        "刷宝",
+        "突袭",
+        "赛季更新",
+        "PvP"
+      ],
+      "desc": "Bungie 的第一人称射击大型多人在线游戏。剧情战役、打击与突袭副本、竞技场 PvP 并行推进，装备以随机词条和光等为核心，资料片按赛季持续更新。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/1085660/",
+      "appid": 1085660
+    },
+    {
+      "slug": "borderlands-3",
+      "name": "无主之地3",
+      "en": "Borderlands 3",
+      "short": "BL3",
+      "genres": [
+        "刷宝射击",
+        "FPS",
+        "合作"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox",
+        "Switch"
+      ],
+      "year": 2019,
+      "developer": "Gearbox Software",
+      "status": "常玩",
+      "rating": null,
+      "hours": 177.9,
+      "accent": "#e8b923",
+      "tags": [
+        "刷宝",
+        "枪械",
+        "四人合作",
+        "技能树",
+        "卡通渲染"
+      ],
+      "desc": "第一人称刷宝射击。四名秘藏猎人各有技能树，在多个星球上完成任务并击杀敌人掉落随机枪械与装备，支持单人、在线合作与跨平台联机。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/397540/",
+      "appid": 397540
+    },
+    {
+      "slug": "persona-5-royal",
+      "name": "女神异闻录5皇家版",
+      "en": "Persona 5 Royal",
+      "short": "P5R",
+      "genres": [
+        "JRPG",
+        "回合制"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox",
+        "Switch"
+      ],
+      "year": 2019,
+      "developer": "ATLUS",
+      "status": "常玩",
+      "rating": null,
+      "hours": 175.5,
+      "accent": "#e60012",
+      "tags": [
+        "怪盗团",
+        "校园",
+        "剧情",
+        "音乐",
+        "多结局"
+      ],
+      "desc": "Atlus 的 JRPG。主角白天在东京上学、晚上潜入异世界宫殿夺取秘宝，回合制战斗含总攻击与弱点追击，皇家版追加第三学期剧情与新角色。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/1687950/Persona_5_Royal/",
+      "appid": 1687950
+    },
+    {
+      "slug": "rainbow-six-siege",
+      "name": "彩虹六号：围攻",
+      "en": "Tom Clancy's Rainbow Six Siege",
+      "short": "R6S",
+      "genres": [
+        "FPS",
+        "战术射击",
+        "竞技"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox"
+      ],
+      "year": 2015,
+      "developer": "Ubisoft Montreal",
+      "status": "常玩",
+      "rating": null,
+      "hours": 161.7,
+      "accent": "#3f6ea8",
+      "tags": [
+        "5v5",
+        "干员",
+        "可破坏场景",
+        "攻防对抗",
+        "电竞"
+      ],
+      "desc": "育碧蒙特利尔的 5v5 战术射击。攻防双方围绕可破坏墙体与干员技能展开回合对抗，单人部分以教学和情境训练为主，另有排位与电竞赛事体系。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/359550/",
+      "appid": 359550
+    },
+    {
+      "slug": "the-witcher-3-wild-hunt",
+      "name": "巫师3：狂猎",
+      "en": "The Witcher 3: Wild Hunt",
+      "short": "W3W",
+      "genres": [
+        "动作角色扮演",
+        "开放世界"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox",
+        "Switch"
+      ],
+      "year": 2015,
+      "developer": "CD PROJEKT RED",
+      "status": "常玩",
+      "rating": null,
+      "hours": 154.2,
+      "accent": "#8b98a5",
+      "tags": [
+        "猎魔人",
+        "奇幻",
+        "剧情选择",
+        "怪物委托",
+        "资料片"
+      ],
+      "desc": "开放世界动作角色扮演。玩家扮演猎魔人杰洛特，在北方诸国与群岛间骑马旅行、接受委托并猎杀怪物，主线围绕寻找养女希里展开，含两部大型资料片。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/292030/",
+      "appid": 292030
+    },
+    {
+      "slug": "assassins-creed-odyssey",
+      "name": "刺客信条：奥德赛",
+      "en": "Assassin's Creed Odyssey",
+      "short": "ACO",
+      "genres": [
+        "动作角色扮演",
+        "开放世界",
+        "潜行"
+      ],
+      "platforms": [
+        "PC",
+        "PS4",
+        "Xbox"
+      ],
+      "year": 2018,
+      "developer": "Ubisoft Quebec",
+      "status": "常玩",
+      "rating": null,
+      "hours": 142.2,
+      "accent": "#2a6f8f",
+      "tags": [
+        "古希腊",
+        "海战",
+        "对话选择",
+        "神话",
+        "跑酷"
+      ],
+      "desc": "以伯罗奔尼撒战争时期古希腊为舞台的开放世界动作角色扮演。可选男女主角，对话选项影响结局，地图含陆战、海战与神话生物，另有探索模式。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/812140/Assassins_Creed_Odyssey/",
+      "appid": 812140
+    },
+    {
+      "slug": "devil-may-cry-5",
+      "name": "鬼泣5",
+      "en": "Devil May Cry 5",
+      "short": "DMC5",
+      "genres": [
+        "动作",
+        "动作冒险"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox"
+      ],
+      "year": 2019,
+      "developer": "CAPCOM Co., Ltd.",
+      "status": "常玩",
+      "rating": null,
+      "hours": 140,
+      "accent": "#9b1b3a",
+      "tags": [
+        "华丽连招",
+        "风格评价",
+        "但丁",
+        "RE ENGINE",
+        "血宫"
+      ],
+      "desc": "卡普空的动作游戏。三名可操作角色但丁、尼禄与 V 各有成套连招与风格评价系统，关卡以线性战斗场景推进，另有血宫模式与线上客串系统。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/601150/Devil_May_Cry_5/",
+      "appid": 601150
+    },
+    {
+      "slug": "sekiro-shadows-die-twice",
+      "name": "只狼：影逝二度",
+      "en": "Sekiro: Shadows Die Twice",
+      "short": "SEKIRO",
+      "genres": [
+        "动作冒险",
+        "潜行"
+      ],
+      "platforms": [
+        "PC",
+        "PS4",
+        "Xbox"
+      ],
+      "year": 2019,
+      "developer": "FromSoftware, Inc.",
+      "status": "常玩",
+      "rating": null,
+      "hours": 133.8,
+      "accent": "#b5651d",
+      "tags": [
+        "架招",
+        "躯干",
+        "钩绳",
+        "战国",
+        "高难度"
+      ],
+      "desc": "FromSoftware 的第三人称动作冒险。战斗围绕架招与躯干槽展开，配合钩绳立体移动与忍杀机制；地图为相互连通的战国时代日本区域，单人流程含多结局。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/814380/Sekiro_Shadows_Die_Twice/",
+      "appid": 814380
+    },
+    {
+      "slug": "god-of-war",
+      "name": "战神",
+      "en": "God of War",
+      "short": "GOW",
+      "genres": [
+        "动作冒险",
+        "动作角色扮演"
+      ],
+      "platforms": [
+        "PC",
+        "PS5"
+      ],
+      "year": 2018,
+      "developer": "Santa Monica Studio",
+      "status": "常玩",
+      "rating": null,
+      "hours": 119.1,
+      "accent": "#5c7a8c",
+      "tags": [
+        "北欧神话",
+        "越肩视角",
+        "父子",
+        "利维坦之斧",
+        "线性叙事"
+      ],
+      "desc": "圣塔莫尼卡工作室的动作冒险。奎托斯与儿子阿特柔斯在北欧九界展开旅程，采用越肩视角与可投掷回收的利维坦之斧，流程为半开放区域加线性关卡。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/1593500/God_of_War/",
+      "appid": 1593500
+    },
+    {
+      "slug": "uncharted-legacy-of-thieves",
+      "name": "UNCHARTED：盗贼传奇合辑",
+      "en": "UNCHARTED: Legacy of Thieves Collection",
+      "short": "UNCH",
+      "genres": [
+        "动作冒险",
+        "平台跳跃"
+      ],
+      "platforms": [
+        "PC",
+        "PS5"
+      ],
+      "year": 2022,
+      "developer": "Naughty Dog LLC",
+      "status": "常玩",
+      "rating": null,
+      "hours": 92.3,
+      "accent": "#2f7d6b",
+      "tags": [
+        "寻宝",
+        "电影化叙事",
+        "攀爬",
+        "合辑",
+        "第三人称射击"
+      ],
+      "desc": "收录《神秘海域4：盗贼末路》与《失落的遗产》两部单人冒险的合辑，包含攀爬、枪战、潜行与解谜，PS5 与 PC 版加入画面与帧率强化。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/1659420/UNCHARTED_Legacy_of_Thieves_Collection/",
+      "appid": 1659420
+    },
+    {
+      "slug": "skyrim-special-edition",
+      "name": "上古卷轴5：天际特别版",
+      "en": "The Elder Scrolls V: Skyrim Special Edition",
+      "short": "SKYR",
+      "genres": [
+        "角色扮演",
+        "开放世界"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox",
+        "Switch"
+      ],
+      "year": 2016,
+      "developer": "Bethesda Game Studios",
+      "status": "常玩",
+      "rating": null,
+      "hours": 71.2,
+      "accent": "#6d8fb5",
+      "tags": [
+        "奇幻",
+        "龙裔",
+        "高自由度",
+        "模组",
+        "重制版"
+      ],
+      "desc": "《上古卷轴5：天际》的高清重制版，含三部官方资料片。玩家在泰姆瑞尔大陆自由探索、加入公会并学习法术，PC 版支持模组与 Creation Club 内容。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/489830/The_Elder_Scrolls_V_Skyrim_Special_Edition/",
+      "appid": 489830
+    },
+    {
+      "slug": "dishonored-2",
+      "name": "羞辱2",
+      "en": "Dishonored 2",
+      "short": "DISH2",
+      "genres": [
+        "潜行",
+        "沉浸式模拟",
+        "动作冒险"
+      ],
+      "platforms": [
+        "PC",
+        "PS4",
+        "Xbox"
+      ],
+      "year": 2016,
+      "developer": "Arkane Studios",
+      "status": "常玩",
+      "rating": null,
+      "hours": 68.4,
+      "accent": "#6a4fb3",
+      "tags": [
+        "第一人称",
+        "超能力",
+        "蒸汽朋克",
+        "多路线关卡",
+        "暗杀"
+      ],
+      "desc": "Arkane 的第一人称潜行动作冒险。可选科尔沃或艾米丽两名主角，各有超能力与暗杀手段；任务关卡提供多条路线，蒸汽朋克风格的卡纳卡城为主要舞台。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/403640/",
+      "appid": 403640
+    },
+    {
+      "slug": "hollow-knight",
+      "name": "空洞骑士",
+      "en": "Hollow Knight",
+      "short": "HLK",
+      "genres": [
+        "银河城",
+        "平台跳跃",
+        "动作冒险"
+      ],
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox",
+        "Switch"
+      ],
+      "year": 2017,
+      "developer": "Team Cherry",
+      "status": "浅玩",
+      "rating": null,
+      "hours": 40.7,
+      "accent": "#8fb8d8",
+      "tags": [
+        "手绘",
+        "2D",
+        "独立",
+        "护符",
+        "多结局"
+      ],
+      "desc": "Team Cherry 的 2D 银河城动作冒险。手绘风格的地下昆虫王国圣巢由相互连通的区域构成，战斗依赖近战与法术，流程含护符搭配与多个结局。",
+      "review": "",
+      "link": "https://store.steampowered.com/app/367520/Hollow_Knight/",
+      "appid": 367520
     }
-  ]
+  ],
+  "sources": {
+    "warframe": [
+      "https://store.steampowered.com/app/230410/Warframe/?l=schinese",
+      "https://www.warframe.com/zh-hans/crossprogression"
+    ],
+    "monster-hunter-world": [
+      "https://store.steampowered.com/app/582010?cc=br",
+      "https://www.wikiwand.com/zh/%E6%80%AA%E7%89%A9%E7%8C%8E%E4%BA%BA_%E4%B8%96%E7%95%8C"
+    ],
+    "red-dead-redemption-2": [
+      "https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2?tk=cjZiVmNihDNmJzM5AzYiJWN4MDZmNTZmdzY5IjY1cTY852b812bj5ie4RnZhJ3Yl5WatxXN5YDOxgTO3cTM",
+      "https://www.rockstargames.com/zh/newswire/article/75o941131a71o9/Red-Dead-Redemption-2-Official-Gameplay-Video-Part-2"
+    ],
+    "destiny-2": [
+      "https://store.steampowered.com/app/1085660/?snr=1_241_4_scifi_trailercarousel",
+      "https://zh.wikipedia.com/wiki/%E5%91%BD%E8%BF%902"
+    ],
+    "borderlands-3": [
+      "https://store.steampowered.com/agecheck/app/397540?curator_listid=42626&l=schinese&snr=1____globalheader",
+      "https://www.wikiwand.com/zh/%E6%97%A0%E4%B8%BB%E4%B9%8B%E5%9C%B03"
+    ],
+    "persona-5-royal": [
+      "https://store.steampowered.com/app/1687950/Persona_5_Royal/?l=schinese&ref=prettycutegamer.com",
+      "https://baike.baidu.com/item/女神异闻录%205：皇家版/61930933"
+    ],
+    "rainbow-six-siege": [
+      "https://store.steampowered.com/app/359550/_/?curator_listid=29798",
+      "http://zh.wikipedia.com/wiki/%E8%99%B9%E5%BD%A9%E5%85%AD%E8%99%9F%EF%BC%9A%E5%9C%8D%E6%94%BB%E8%A1%8C%E5%8B%95"
+    ],
+    "the-witcher-3-wild-hunt": [
+      "https://store.steampowered.com/app/292030/?l=schinese",
+      "https://www.thewitcher.com/us/zh-cn/news/46564/%20"
+    ],
+    "assassins-creed-odyssey": [
+      "https://store.steampowered.com/app/812140/Assassins_Creed_Odyssey?l=schinese&trk=public_profile_project-button",
+      "https://zh-cn.ubisoft.com/games/acod"
+    ],
+    "devil-may-cry-5": [
+      "https://store.steampowered.com/app/601150/Devil_May_Cry_5/?l=schinese",
+      "https://www.capcom.co.jp/ir/english/news/pdf/e191219.pdf"
+    ],
+    "sekiro-shadows-die-twice": [
+      "https://store.steampowered.com/app/814380/Sekiro_Shadows_Die_Twice/?snr=1_8_4__40_3",
+      "https://www.playstation.com/zh-hans-hk/games/sekiro-shadows-die-twice/"
+    ],
+    "god-of-war": [
+      "https://store.steampowered.com/app/1593500/God_of_War/?l=schinese&ref=overkill.wtf",
+      "https://asia.playstation.com.cn/zh-hans-hk/games/god-of-war"
+    ],
+    "uncharted-legacy-of-thieves": [
+      "https://store.steampowered.com/app/1659420/UNCHARTED_Nasledie_vorov_Kollekcziya?cc=gb&l=schinese",
+      "https://asia.playstation.com/zh-hant-hk/games/uncharted-legacy-of-thieves-collection"
+    ],
+    "skyrim-special-edition": [
+      "https://store.steampowered.com/app/489830/The_Elder_Scrolls_V_Skyrim_Special_Edition/?l=schinese",
+      "https://elderscrolls.bethesda.net/zh-CN/skyrim10"
+    ],
+    "dishonored-2": [
+      "https://steampowered.com/app/403640",
+      "http://wikipedia.com/wiki/Dishonored_2"
+    ],
+    "hollow-knight": [
+      "https://store.steampowered.com/app/367520/Hollow_Knight?curator_listid=42268&l=schinese",
+      "https://en.m.wikipedia.com/wiki/No_cost_too_great"
+    ]
+  }
 }

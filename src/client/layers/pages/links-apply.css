@@ -1,0 +1,77 @@
+/* 友链申请表单。 */
+.link-apply-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px 18px;
+  max-width: 860px;
+}
+
+.link-apply-field {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.link-apply-field input {
+  padding: 9px 12px;
+  font: 500 14px/1.4 var(--font-sans);
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.link-apply-field input:focus-visible {
+  border-color: var(--accent);
+}
+
+.link-apply-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.link-apply-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.link-apply-submit {
+  padding: 8px 20px;
+  font: 600 13px/1.5 var(--font-sans);
+  color: var(--text);
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.link-apply-submit:hover:not(:disabled),
+.link-apply-submit:focus-visible {
+  color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.link-apply-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.link-apply-status {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.link-apply-status[data-kind='ok'] { color: var(--ok); }
+.link-apply-status[data-kind='error'] { color: var(--warn); }
+
+@media print {
+  .link-apply { display: none !important; }
+}
