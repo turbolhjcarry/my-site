@@ -1,6 +1,6 @@
 ---
 name: turbospark-release
-description: 构建、审计、截图验证并发布 TURBO SPARK 静态站（e:\Mywebsite）。当修改页面/CSS/内容后需要构建验证，准备提交、推送、合并，排查构建失败、死链、资产 404 或线上缓存不更新时使用。
+description: 构建、审计、截图验证并发布 TURBO SPARK 静态站（当前工作区仓库根目录）。当修改页面/CSS/内容后需要构建验证，准备提交、推送、合并，排查构建失败、死链、资产 404 或线上缓存不更新时使用。
 ---
 
 # TURBO SPARK 发布与验证
