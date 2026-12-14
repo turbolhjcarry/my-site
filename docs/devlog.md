@@ -3,6 +3,33 @@
 > 规则：每一次合并回 main 的功能/修复/重构，都在这里追加一条；写清「改了什么、为什么、怎么验证、影响面」。
 > 对外公告仍写在 `data/updates.json`（站点 `/updates.html`），本文件面向开发过程。
 
+## 2026-12-14 · 电竞选手与海报翻倍
+
+### 改动
+
+- 选手档案 32→64：Apex / 守望先锋 / VALORANT / CS2 各 16 名，新增条目均带姓名、国籍、最近可查证队伍、位置与来源页。
+- 赛事海报 15→30：补充 IEM 科隆、BLAST 奥斯汀 Major、VCT 曼谷大师赛、OWCS 亚洲赛区等，并修正 5 条失效的赛事页路径。
+- 既有 32 名选手一并重新核对，纠正过时队伍与错误姓名：Proper 现属 ZETA DIVISION、TenZ 2026-11 复出加盟 T1、device 转 100 Thieves、NiKo 与 m0NESY 转 Team Falcons、ropz 转 Team Vitality、CHICHOO 转 Trace Esports 等；韩文/中文姓名统一为罗马化，国籍统一英文。
+- 页面文案：电竞页副标题标注「选手队伍按 2026 年 12 月可查证的公开资料标注」，选手与海报计数改为「2026-12 快照」。
+- 脚本：`scripts/fetch-liquipedia.js` 的种子数据升级为唯一事实来源，新增 `OFFLINE=1` 跳过网络请求。
+
+### 原因
+
+- Liquipedia 对本机 IP 持续返回 429，页面请求被 Cloudflare 挑战拦截，在线抓取不可用；而旧种子里的姓名/队伍存在明显错误（如 Hakis、Vega、Sikezz、Dropped）。
+- 选择逐条核实而非直接发布：宁可少几条，也不把编造的选手资料放到站上。Merit 查无此人（疑与 MER1T 混淆），已剔除，改用可查证的 MER1T 补足 64 人。
+
+### 验证
+
+- `OFFLINE=1 node scripts/fetch-liquipedia.js` 生成 64 名选手 / 30 张海报，四个项目各 16 名，国籍字段无非 ASCII 残留。
+- `npm test` 14 项通过；`node build.js` 生成 386 个 HTML；`npm run check` 扫描 391 个 HTML、18,039 个链接全绿。
+- 浏览器实测：电竞页渲染 64 张选手卡与 30 张海报卡，统计行显示「12 个项目 / 14 项赛事 / 48 支队伍 / 64 名选手 / 30 张海报」；筛选守望先锋后为 16 名选手、7 张海报；卡片无横向溢出；控制台只有静态服务下 `/api/*` 的预期 404。
+
+### 影响面
+
+- 数据：`data/esports-liquipedia.json` 全量重建（结构不变，`sourced` 在离线模式为 false）。
+- 构建：电竞页嵌入数据与统计数字随之变化，其他页面不受影响。
+- 维护：后续更新选手只需改脚本 `SEEDS`/`POSTERS` 再以 `OFFLINE=1` 生成；Liquipedia 恢复可访问时去掉该变量即可自动校正 Infobox 字段。
+
 ## 2026-12-14 · 内容与功能翻倍
 
 ### 改动
