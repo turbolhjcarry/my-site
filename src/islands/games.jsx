@@ -125,8 +125,8 @@ export default function GameLibrary({ games, genres, platforms, statuses, meta }
           {q ? <button type="button" className="game-clear" onClick={() => setQ('')} aria-label="清空搜索">×</button> : null}
         </label>
         <div className="game-view-switch" role="group" aria-label="切换视图">
-          <button type="button" className={view === 'grid' ? 'is-active' : ''} onClick={() => setView('grid')} aria-label="网格视图">▦</button>
-          <button type="button" className={view === 'list' ? 'is-active' : ''} onClick={() => setView('list')} aria-label="列表视图">☰</button>
+          <button type="button" className={view === 'grid' ? 'is-active' : ''} aria-pressed={view === 'grid'} onClick={() => setView('grid')} aria-label="网格视图">▦</button>
+          <button type="button" className={view === 'list' ? 'is-active' : ''} aria-pressed={view === 'list'} onClick={() => setView('list')} aria-label="列表视图">☰</button>
         </div>
       </div>
 
@@ -147,6 +147,7 @@ export default function GameLibrary({ games, genres, platforms, statuses, meta }
               key={s.key}
               type="button"
               className={`game-sort${sort === s.key ? ' is-active' : ''}`}
+              aria-pressed={sort === s.key}
               onClick={() => { if (sort === s.key) setDesc(!desc); else { setSort(s.key); setDesc(true); } }}
             >{s.label}{sort === s.key ? (desc ? ' ↓' : ' ↑') : ''}</button>
           ))}
