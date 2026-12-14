@@ -197,7 +197,8 @@ export function createEngine({ resolve, noteUrl }) {
     let anchor = '';
     let degraded = false;
     if (entry.anchor) {
-      const slug = slugify(entry.anchor);
+      // 标题 id 计算时会剥强调标记，链接锚点也要做同样归一化，否则 [[Note#**foo**]] 误判降级。
+      const slug = slugify(stripEmphasis(entry.anchor));
       if (entry.hit.anchors && entry.hit.anchors.size && !entry.hit.anchors.has(slug)) {
         degraded = true;
         unresolved.degraded.push(`${entry.hit.id}#${entry.anchor}`);

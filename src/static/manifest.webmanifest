@@ -2,6 +2,7 @@
   "name": "TURBO SPARK · 个人档案",
   "short_name": "TURBO SPARK",
   "description": "项目档案与 Obsidian 技术知识库，附带游戏百科与电竞观察。",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

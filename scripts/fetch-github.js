@@ -11,16 +11,24 @@ const OWNER = 'turbocalhj';
 const DATA = path.resolve(import.meta.dirname, '../data');
 const README_DIR = path.join(DATA, 'readmes');
 
-function curl(url, { raw = false } = {}) {
+function curl(url, { raw = false, fail = false } = {}) {
   const args = ['-sS', '--ssl-no-revoke', '--max-time', '30', '-H', `User-Agent: lhj-site-build`, '-H', 'Accept: application/vnd.github+json'];
+  if (fail) args.push('-f');
   if (raw) args.push('-H', 'Accept: application/vnd.github.raw');
   args.push(url);
   return execFileSync('curl', args, { maxBuffer: 32 * 1024 * 1024 }).toString('utf8');
 }
 
 function json(url) {
-  const text = curl(url);
+  const text = curl(url, { fail: true });
   return JSON.parse(text);
+}
+
+function writeJson(rel, value) {
+  const file = path.join(DATA, rel);
+  const tmp = `${file}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(value, null, 2));
+  fs.renameSync(tmp, file);
 }
 
 /** 提交数藏在 Link 头 rel="last" 的分页里。 */
@@ -35,7 +43,10 @@ function commitCount(repo) {
 fs.mkdirSync(README_DIR, { recursive: true });
 
 const repos = json(`https://api.github.com/users/${OWNER}/repos?per_page=100&sort=updated`);
-fs.writeFileSync(path.join(DATA, 'github.json'), JSON.stringify(repos, null, 2));
+if (!Array.isArray(repos) || !repos.length) {
+  throw new Error('GitHub 仓库列表为空或格式异常，已保留现有 github.json');
+}
+writeJson('github.json', repos);
 console.log(`github.json ← ${repos.length} 个仓库`);
 
 const extra = { fetchedAt: new Date().toISOString(), repos: {} };
@@ -59,5 +70,5 @@ for (const r of repos) {
   console.log(`  ${name} commits=${commits ?? '?'} langs=${Object.keys(languages).join(',')}`);
 }
 
-fs.writeFileSync(path.join(DATA, 'github-extra.json'), JSON.stringify(extra, null, 2));
+writeJson('github-extra.json', extra);
 console.log('done');

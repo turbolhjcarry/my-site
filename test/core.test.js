@@ -34,6 +34,12 @@ test('渲染双链：命中、别名与锚点', () => {
   assert.equal(rendered.unresolved.count, 0);
 });
 
+test('渲染双链：锚点含强调标记时归一化到标题 id', () => {
+  const rendered = makeEngine().render('[[目标#**小节**]]');
+  assert.match(rendered.html, /href="\/notes\/分区\/目标.html#小节"/);
+  assert.equal(rendered.unresolved.degraded.length, 0);
+});
+
 test('渲染双链：未命中与代码块内链接不解析', () => {
   const rendered = makeEngine().render('```\n[[目标]]\n```\n\n[[不存在]]');
   assert.equal(rendered.wikiCount, 1);

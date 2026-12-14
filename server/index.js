@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import * as auth from './lib/auth.js';
@@ -271,7 +272,9 @@ async function handleApi(req, res, url) {
   }
   if (url.pathname === '/api/messages') {
     if (req.method === 'GET') {
-      const items = readInbox().filter((entry) => entry.public === true).slice(0, 100).map(publicMessage);
+      const rawLimit = Number(url.searchParams.get('limit'));
+      const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 100) : 100;
+      const items = readInbox().filter((entry) => entry.public === true).slice(0, limit).map(publicMessage);
       return json(res, 200, { messages: items });
     }
     if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
@@ -296,8 +299,9 @@ async function handleApi(req, res, url) {
         website = parsed.href;
       } catch { return json(res, 400, { error: '网址格式不正确。' }); }
     }
-    fs.appendFileSync(INBOX, `${JSON.stringify({ at: new Date().toISOString(), name, email, website, message, kind: 'message', public: true })}\n`);
-    return json(res, 201, { message: publicMessage(readInbox()[0]) });
+    const entry = { id: `${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`, at: new Date().toISOString(), name, email, website, message, kind: 'message', public: true };
+    fs.appendFileSync(INBOX, `${JSON.stringify(entry)}\n`);
+    return json(res, 201, { message: publicMessage(entry) });
   }
   if (url.pathname === '/api/contact') {
     if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
@@ -312,7 +316,7 @@ async function handleApi(req, res, url) {
     const message = String(payload.message || '').trim().slice(0, 2000);
     if (!name || !message) return json(res, 400, { error: 'name and message are required' });
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json(res, 400, { error: 'invalid email' });
-    fs.appendFileSync(INBOX, `${JSON.stringify({ at: new Date().toISOString(), name, email, message })}\n`);
+    fs.appendFileSync(INBOX, `${JSON.stringify({ id: `${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`, at: new Date().toISOString(), name, email, message })}\n`);
     return json(res, 201, { ok: true });
   }
   return json(res, 404, { error: 'not found' });
@@ -335,7 +339,7 @@ function readInbox() {
     return fs.readFileSync(INBOX, 'utf8').split('\n').filter(Boolean).map((line, i) => {
       let entry = {};
       try { entry = JSON.parse(line); } catch { entry = { message: line }; }
-      return { id: i + 1, ...entry };
+      return { id: entry.id || i + 1, ...entry };
     }).reverse();
   } catch { return []; }
 }
@@ -353,9 +357,16 @@ function publicMessage(entry) {
 function deleteInbox(id) {
   let lines = [];
   try { lines = fs.readFileSync(INBOX, 'utf8').split('\n').filter(Boolean); } catch { return false; }
-  if (!lines[id - 1]) return false;
-  lines.splice(id - 1, 1);
-  fs.writeFileSync(INBOX, lines.length ? lines.join('\n') + '\n' : '');
+  let removed = false;
+  const kept = lines.filter((line, i) => {
+    let entry = {};
+    try { entry = JSON.parse(line); } catch { entry = {}; }
+    const lineId = entry.id || i + 1;
+    if (String(lineId) === String(id)) { removed = true; return false; }
+    return true;
+  });
+  if (!removed) return false;
+  fs.writeFileSync(INBOX, kept.length ? kept.join('\n') + '\n' : '');
   return true;
 }
 
@@ -462,7 +473,9 @@ function startBuild() {
   buildState.finishedAt = null;
   buildState.code = null;
   buildState.log = ['$ node build.js'];
-  const child = spawn(process.execPath, [path.join(ROOT, 'build.js')], { cwd: ROOT, env: process.env });
+  const buildEnv = { ...process.env };
+  for (const key of ['SESSION_SECRET', 'ADMIN_PASSWORD', 'ADMIN_SETUP_TOKEN']) delete buildEnv[key];
+  const child = spawn(process.execPath, [path.join(ROOT, 'build.js')], { cwd: ROOT, env: buildEnv });
   const collect = (buf) => {
     for (const line of String(buf).split('\n')) {
       if (!line.trim()) continue;
@@ -676,7 +689,7 @@ function serveStatic(req, res, url) {
   }
   if (rel.endsWith('/')) rel += 'index.html';
   const file = path.resolve(DIST, '.' + rel);
-  if (!file.startsWith(DIST + path.sep)) { res.writeHead(403); return res.end('forbidden'); }
+  if (!file.startsWith(DIST + path.sep)) { res.writeHead(403, SECURITY_HEADERS); return res.end('forbidden'); }
   let stat;
   try { stat = fs.statSync(file); }
   catch {
@@ -726,7 +739,7 @@ const server = http.createServer(async (req, res) => {  const url = new URL(req.
   try {
     if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') {
-      res.writeHead(405);
+      res.writeHead(405, SECURITY_HEADERS);
       return res.end('method not allowed');
     }
     return serveStatic(req, res, url);
