@@ -16,12 +16,16 @@ export function titleOf(body, fallback) {
   return fallback;
 }
 
+function isFile(abs) {
+  try { return fs.statSync(abs).isFile(); } catch { return false; }
+}
+
 function walk(dir, root, out) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.name.startsWith('.')) continue;
     const abs = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(abs, root, out);
-    else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) out.push(abs);
+    else if ((entry.isFile() || (entry.isSymbolicLink() && isFile(abs))) && entry.name.toLowerCase().endsWith('.md')) out.push(abs);
   }
 }
 

@@ -105,9 +105,9 @@ export function buildGameLibrary(curatedGames = [], steamGames = []) {
       if (hit) break;
       const ck = compact(key);
       if (ck.length >= 6) {
-        for (const [name, game] of byCompact) {
-          if (name.startsWith(ck)) { hit = game; break; }
-        }
+        // 仅当前缀匹配唯一时合并，避免「本体/资料片/续作」多个候选时错配。
+        const candidates = [...byCompact].filter(([name]) => name.startsWith(ck));
+        if (candidates.length === 1) hit = candidates[0][1];
       }
       if (hit) break;
     }

@@ -49,6 +49,28 @@ function cleanDist(dir) {
 }
 
 const profile = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/profile.json'), 'utf8'));
+
+// 敏感配置（知识库绝对路径、脱敏词典）放在已被 gitignore 的 data/privacy.local.json，
+// 仓库里的 profile.json 只保留通用骨架，避免公开仓库泄露公司名与内网域名。
+const LOCAL_CONFIG = path.join(ROOT, 'data/privacy.local.json');
+if (fs.existsSync(LOCAL_CONFIG)) {
+  let local;
+  try {
+    local = JSON.parse(fs.readFileSync(LOCAL_CONFIG, 'utf8'));
+  } catch (err) {
+    throw new Error(`data/privacy.local.json JSON 解析失败：${err.message}`);
+  }
+  if (local && typeof local === 'object') {
+    if (local.vault) profile.vault = String(local.vault);
+    const privacy = (profile.privacy = profile.privacy || {});
+    if (Array.isArray(local.rules)) {
+      privacy.rules = [...(Array.isArray(privacy.rules) ? privacy.rules : []), ...local.rules];
+    }
+    if (Array.isArray(local.excludeFolders)) {
+      privacy.excludeFolders = [...new Set([...(privacy.excludeFolders || []), ...local.excludeFolders])];
+    }
+  }
+}
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const SITE_URL = String(profile.siteUrl || '').replace(/\/+$/, '');
 const ghRepos = readJson('data/github.json', []);
@@ -81,19 +103,23 @@ function readJson(rel, fallback) {
 // ---------- 知识库 ----------
 const redact = createRedactor(profile.privacy);
 const STATIC_MODE = process.env.SITE_STATIC === '1' || profile.deployMode === 'static';
-const VAULT_PATH = process.env.SITE_VAULT || profile.vault;
-const vaultDir = path.resolve(VAULT_PATH);
+const VAULT_PATH = process.env.SITE_VAULT || profile.vault || '';
+// 路径为空时不能 resolve（会落到项目根并扫描整个仓库），直接视为未配置。
+const vaultDir = VAULT_PATH ? path.resolve(VAULT_PATH) : '';
 let rawNotes = [];
 let vaultMode = 'ready';
-if (!fs.existsSync(vaultDir)) {
+if (!vaultDir || !fs.existsSync(vaultDir)) {
   vaultMode = 'missing';
-  console.warn(`! 知识库目录不存在：${VAULT_PATH}，以无笔记模式构建（知识库相关页面为空）。`);
+  console.warn(`! 知识库目录不存在：${VAULT_PATH || '（未配置）'}，以无笔记模式构建（知识库相关页面为空）。`);
 } else {
   rawNotes = loadVault(vaultDir);
   if (!rawNotes.length) {
     vaultMode = 'empty';
     console.warn(`! 知识库为空：${VAULT_PATH}，以无笔记模式构建。`);
   }
+}
+if (rawNotes.length && !(profile.privacy?.rules || []).length) {
+  console.warn('! 未配置任何脱敏规则（data/privacy.local.json 缺失或 rules 为空），笔记正文将原样发布。');
 }
 const privateNotes = rawNotes.filter((n) => isPrivateNote(n, profile.privacy));
 const privateLink = createLinkIndex(privateNotes);
@@ -602,6 +628,7 @@ if (fs.existsSync(achievementsImages)) {
   fs.cpSync(achievementsImages, path.join(DIST, 'assets/achievements'), { recursive: true });
 }
 fs.copyFileSync(path.join(ROOT, 'src/static/manifest.webmanifest'), path.join(DIST, 'manifest.webmanifest'));
+fs.copyFileSync(path.join(ROOT, 'src/static/boot.js'), path.join(DIST, 'assets', 'boot.js'));
 writeSeoFiles();
 writeFeed();
 
@@ -753,18 +780,37 @@ async function precompress() {
       if (exts.has(path.extname(e.name).toLowerCase())) files.push(abs);
     }
   }
-  // Brotli quality 11 是 CPU 密集操作：按 CPU 核数开并发池，线程数封顶避免内存抖动。
+  // 按源内容 hash 缓存 .br/.gz，cleanDist 清掉产物后仍可复用；质量降级换构建速度。
+  const cacheDir = path.join(ROOT, 'node_modules', '.cache', 'precompress');
+  fs.mkdirSync(cacheDir, { recursive: true });
   const workers = Math.max(2, Math.min(8, (os.availableParallelism?.() || os.cpus().length || 2) - 1));
   let cursor = 0;
+  let reused = 0;
   async function worker() {
     while (cursor < files.length) {
       const abs = files[cursor++];
       try {
         const buf = await fs.promises.readFile(abs);
-        const [br, gz] = await Promise.all([
-          brotliAsync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }),
-          gzipAsync(buf, { level: 9 }),
-        ]);
+        const hash = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 16);
+        const cachedBr = path.join(cacheDir, `${hash}.br`);
+        const cachedGz = path.join(cacheDir, `${hash}.gz`);
+        let br, gz;
+        if (fs.existsSync(cachedBr) && fs.existsSync(cachedGz)) {
+          [br, gz] = await Promise.all([
+            fs.promises.readFile(cachedBr),
+            fs.promises.readFile(cachedGz),
+          ]);
+          reused++;
+        } else {
+          [br, gz] = await Promise.all([
+            brotliAsync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }),
+            gzipAsync(buf, { level: 6 }),
+          ]);
+          await Promise.all([
+            fs.promises.writeFile(cachedBr, br),
+            fs.promises.writeFile(cachedGz, gz),
+          ]);
+        }
         await Promise.all([
           fs.promises.writeFile(abs + '.br', br),
           fs.promises.writeFile(abs + '.gz', gz),
@@ -776,7 +822,7 @@ async function precompress() {
   }
   const started = Date.now();
   await Promise.all(Array.from({ length: workers }, worker));
-  console.log(`  预压缩 ${files.length} 个文件（并发 ${workers}）耗时 ${Date.now() - started}ms`);
+  console.log(`  预压缩 ${files.length} 个文件（并发 ${workers}，复用缓存 ${reused}）耗时 ${Date.now() - started}ms`);
   return files.length;
 }
 

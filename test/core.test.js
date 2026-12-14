@@ -1,8 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { slugify, splitFrontmatter, createEngine, escapeHtml } from '../src/core/markdown.js';
 import { createRedactor, isPrivateNote } from '../src/core/privacy.js';
 import { buildRelations } from '../src/core/relations.js';
+import { loadVault } from '../src/core/vault.js';
+import { buildGameLibrary } from '../src/core/games.js';
 
 test('slugify 保留中文并清理标题符号', () => {
   assert.equal(slugify('导航 / 移动端'), '导航-移动端');
@@ -80,4 +85,45 @@ test('关系构建：双向链接与图谱边', () => {
   assert.deepEqual([...relations.backlinks.get('分区/b')], ['分区/a']);
   assert.equal(relations.stats.links, 1);
   assert.ok(relations.graph.edges.some((edge) => edge.kind === 'wiki'));
+});
+
+test('loadVault 读取笔记、跳过隐藏目录并收录符号链接', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vault-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, '分区'), { recursive: true });
+  fs.mkdirSync(path.join(dir, '.obsidian'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '分区', '真实笔记.md'), '---\ntags:\n  - a\n---\n# 真实笔记\n正文');
+  fs.writeFileSync(path.join(dir, '.obsidian', '隐藏.md'), '# 隐藏');
+
+  let linked = false;
+  try {
+    fs.symlinkSync(path.join(dir, '分区', '真实笔记.md'), path.join(dir, '链接笔记.md'), 'file');
+    linked = true;
+  } catch {
+    // Windows 未开启开发者模式时无法创建符号链接，跳过该断言。
+  }
+
+  const ids = loadVault(dir).map((n) => n.id);
+  assert.ok(ids.includes('分区/真实笔记'));
+  assert.ok(!ids.includes('.obsidian/隐藏'), '隐藏目录不应被扫描');
+  if (linked) assert.ok(ids.includes('链接笔记'), '指向文件的符号链接应被收录');
+});
+
+test('游戏名前缀匹配仅在候选唯一时合并', () => {
+  const curated = [{ name: 'Elden Ring' }];
+  // 候选不唯一：本体豪华版与资料片都以该名字开头，不应随意并到其中一个。
+  const ambiguous = buildGameLibrary(curated, [
+    { name: 'Elden Ring Deluxe Edition', appid: 1, hours: 10 },
+    { name: 'Elden Ring Shadow of the Erdtree', appid: 2, hours: 5 },
+  ]);
+  const pickedAmbiguous = ambiguous.games.find((g) => g.name === 'Elden Ring');
+  assert.equal(pickedAmbiguous.appid, undefined, '多候选时不应合并 Steam 数据');
+  assert.equal(ambiguous.meta.matched, 0);
+
+  // 候选唯一：可以安全合并，时长与 appid 取 Steam 真实数据。
+  const unique = buildGameLibrary(curated, [{ name: 'Elden Ring Deluxe Edition', appid: 1, hours: 10 }]);
+  const pickedUnique = unique.games.find((g) => g.name === 'Elden Ring');
+  assert.equal(pickedUnique.appid, 1);
+  assert.equal(pickedUnique.hours, 10);
+  assert.equal(unique.meta.matched, 1);
 });

@@ -3,7 +3,18 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const profile = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'profile.json'), 'utf8'));
-const source = path.resolve(process.env.VAULT_SOURCE || profile.vault);
+
+// 与 build.js 一致：优先读取 gitignore 的本地配置，避免仓库里出现知识库绝对路径。
+const localFile = path.join(ROOT, 'data', 'privacy.local.json');
+if (!process.env.VAULT_SOURCE && fs.existsSync(localFile)) {
+  try {
+    const local = JSON.parse(fs.readFileSync(localFile, 'utf8'));
+    if (local && local.vault) profile.vault = String(local.vault);
+  } catch (err) {
+    fail(`data/privacy.local.json JSON 解析失败：${err.message}`);
+  }
+}
+const source = path.resolve(process.env.VAULT_SOURCE || profile.vault || '');
 const target = path.resolve(process.env.VAULT_TARGET || path.join(ROOT, '.vault'));
 const tmp = path.join(ROOT, `.vault.tmp-${process.pid}`);
 

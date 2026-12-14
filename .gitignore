@@ -12,7 +12,9 @@ data/session.secret
 .vault/
 .workbuddy/
 data/updates.draft.json
+data/privacy.local.json
 # 本地 IDE / 验证产物
 .arts/
 .security/
 .screenshots/
+.playwright-mcp/
