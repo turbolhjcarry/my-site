@@ -1,5 +1,5 @@
 {
-  "vault": "F:/Obsidian LHJ",
+  "vault": "",
   "basePath": "/",
   "siteUrl": "https://turbocalhj.github.io",
   "github": "https://github.com/turbocalhj",
@@ -561,87 +561,6 @@
     "excludeFolders": [
       "社会文件"
     ],
-    "rules": [
-      [
-        "李鸿杰",
-        "TURBO SPARK"
-      ],
-      [
-        "徐州徐工新能源科技有限公司",
-        "某新能源科技公司"
-      ],
-      [
-        "徐州工程机械集团有限公司",
-        "某机械集团"
-      ],
-      [
-        "徐工动力",
-        "某电池企业"
-      ],
-      [
-        "徐工重卡",
-        "某车型"
-      ],
-      [
-        "徐工",
-        "企业"
-      ],
-      [
-        "dlknexus.xcmg.com",
-        "nexus.example.internal"
-      ],
-      [
-        "dlknexus",
-        "nexus"
-      ],
-      [
-        "XGDL",
-        "PLM"
-      ],
-      [
-        "XCMG",
-        "企业"
-      ],
-      [
-        "xcmg",
-        "企业"
-      ],
-      [
-        "上海冉修",
-        "第三方供应商"
-      ],
-      [
-        "冉修",
-        "第三方"
-      ],
-      [
-        "RxPub",
-        "RxLib"
-      ],
-      [
-        "RXPub",
-        "RxLib"
-      ],
-      [
-        "rxpub",
-        "rxlib"
-      ],
-      [
-        "plmtest",
-        "plm-host"
-      ],
-      [
-        "dl-cloud",
-        "biz-cloud"
-      ],
-      [
-        "E:/ObsidianRES/Obsidian LHJ",
-        "本地 Obsidian 库"
-      ],
-      [
-        "E:\\\\ObsidianRES\\\\Obsidian LHJ",
-        "本地 Obsidian 库"
-      ]
-    ]
+    "rules": []
   }
 }

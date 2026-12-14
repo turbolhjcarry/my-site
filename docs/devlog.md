@@ -3,6 +3,36 @@
 > 规则：每一次合并回 main 的功能/修复/重构，都在这里追加一条；写清「改了什么、为什么、怎么验证、影响面」。
 > 对外公告仍写在 `data/updates.json`（站点 `/updates.html`），本文件面向开发过程。
 
+## 2026-12-14 · 安全纵深与性能收尾
+
+### 改动
+
+- 安全：CSP `script-src` 去掉 `'unsafe-inline'`——首屏两段内联脚本外链为 `src/static/boot.js`，Speculation Rules 改用 hash-source 放行，规则与 hash 同源于 `src/site/speculation.js`，改规则不会静默失效。
+- 安全：会话有效期 7 天 → 1 天；新增 `DELETE /api/admin/sessions` 递增全局 `sessionEpoch`，一键吊销全部会话；账号库每次读写前 `refresh()` 重读磁盘，多进程部署不再各持快照。
+- 隐私：知识库路径与脱敏词典外置到已 gitignore 的 `data/privacy.local.json`，`build.js` / `sync-vault.mjs` 优先读取；仓库 `profile.json` 只留骨架；知识库为空路径时不再 `resolve` 成项目根；有笔记但无规则时构建告警。
+- 构建：预压缩降为 Brotli 5 / gzip 6，并按内容 hash 缓存到 `node_modules/.cache/precompress`（`cleanDist` 会删产物，所以缓存不能基于产物文件）。
+- 前端：搜索改为按需拉取命中分片 + 空闲后台补齐，仅在新拉到分片时重渲染（避免自激循环）；说说弹窗补焦点陷阱与 Esc 关闭。
+- 内容管线：游戏名前缀匹配仅在候选唯一时合并；vault 收录指向文件的符号链接。
+- 工程：新增 `ci.yml`（`dev` 分支与 PR 验证）；部署并发拆成 `pages-build`（可取消）与 `pages-deploy`（不取消）。
+- 测试：新增 `test/server.test.js`，并为 vault 符号链接、游戏名前缀合并补测。
+
+### 原因
+
+- 体检清单里刻意留到最后的一批：CSP 内联脚本、会话无法服务端吊销、多进程账号快照、预压缩 CPU 开销、搜索首屏下载量、隐私配置入库。
+
+### 验证
+
+- `npm test` 14 项通过；`npm run build` 成功（预压缩复用缓存 522/524）；`npm run check` 387 个 HTML、17,443 个链接全绿。
+- 临时知识库端到端：Playwright 实测搜索——元数据命中只拉 1 个分片并立即出结果，1.5s 后后台补齐；仅正文出现的关键词冷启动时全量兜底并命中；CSP 头含 hash 后控制台 0 错误。
+- auth 模块在临时目录隔离验证：改密后旧 Cookie 失效、吊销后全部会话失效、重新登录与管理员鉴权正常。
+
+### 影响面
+
+- 服务端：CSP 头、会话签发与校验、账号读写、`/api/admin/sessions`。
+- 构建：预压缩参数与缓存目录、`data/privacy.local.json` 读取、知识库路径解析。
+- 前端：搜索分片加载、说说弹窗键盘行为。
+- 仓库：`data/profile.json` 不再含敏感词；新增 `ci.yml` 与 `src/site/speculation.js`。
+
 ## 2026-12-14 · P3 细节收尾
 
 ### 改动
