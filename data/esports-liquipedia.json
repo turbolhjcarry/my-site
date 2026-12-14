@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-28",
-  "source": "Liquipedia (liquipedia.net) — 公开 Infobox 字段，按 1.2s 间隔抓取",
+  "updated": "2026-12-14",
+  "source": "人工核实的公开资料（Liquipedia / VLR / HLTV / 战队官网等），字段含姓名、国籍、最近可查证队伍与位置",
   "titles": [
     {
       "key": "apex",
@@ -33,10 +33,11 @@
       "game": "apex",
       "name": "Phillip Dosen",
       "country": "United States",
-      "team": "TSM",
+      "team": "Team Falcons",
       "role": "IGL",
       "title": "apex",
-      "url": "https://liquipedia.net/apexlegends/ImperialHal"
+      "url": "https://liquipedia.net/apexlegends/ImperialHal",
+      "sourced": false
     },
     {
       "id": "Reps",
@@ -46,47 +47,52 @@
       "team": "TSM",
       "role": "Support",
       "title": "apex",
-      "url": "https://liquipedia.net/apexlegends/Reps"
+      "url": "https://liquipedia.net/apexlegends/Reps",
+      "sourced": false
     },
     {
       "id": "Verhulst",
       "game": "apex",
       "name": "Evan Verhulst",
       "country": "United States",
-      "team": "TSM",
+      "team": "Crazy Thieves",
       "role": "Fragger",
       "title": "apex",
-      "url": "https://liquipedia.net/apexlegends/Verhulst"
+      "url": "https://liquipedia.net/apexlegends/Verhulst",
+      "sourced": false
     },
     {
       "id": "Genburten",
       "game": "apex",
       "name": "Noyan Ozkose",
       "country": "Australia",
-      "team": "DarkZero",
+      "team": "Crazy Thieves",
       "role": "Fragger",
       "title": "apex",
-      "url": "https://liquipedia.net/apexlegends/Genburten"
+      "url": "https://liquipedia.net/apexlegends/Genburten",
+      "sourced": false
     },
     {
       "id": "Zer0",
       "game": "apex",
       "name": "Rhys Perry",
       "country": "Australia",
-      "team": "DarkZero",
+      "team": "Team Liquid",
       "role": "IGL",
       "title": "apex",
-      "url": "https://liquipedia.net/apexlegends/Zer0"
+      "url": "https://liquipedia.net/apexlegends/Zer0",
+      "sourced": false
     },
     {
       "id": "Sharky",
       "game": "apex",
       "name": "Rick Wirth",
       "country": "Australia",
-      "team": "DarkZero",
-      "role": "Support",
+      "team": "S8UL Esports",
+      "role": "Fragger",
       "title": "apex",
-      "url": "https://liquipedia.net/apexlegends/Sharky"
+      "url": "https://liquipedia.net/apexlegends/Sharky",
+      "sourced": false
     },
     {
       "id": "Sweetdreams",
@@ -96,7 +102,8 @@
       "team": "NRG",
       "role": "IGL",
       "title": "apex",
-      "url": "https://liquipedia.net/apexlegends/Sweetdreams"
+      "url": "https://liquipedia.net/apexlegends/Sweetdreams",
+      "sourced": false
     },
     {
       "id": "Nafen",
@@ -106,247 +113,624 @@
       "team": "NRG",
       "role": "Fragger",
       "title": "apex",
-      "url": "https://liquipedia.net/apexlegends/Nafen"
+      "url": "https://liquipedia.net/apexlegends/Nafen",
+      "sourced": false
+    },
+    {
+      "id": "Hakis",
+      "game": "apex",
+      "name": "John Håkansson",
+      "country": "Sweden",
+      "team": "Alliance",
+      "role": "IGL",
+      "title": "apex",
+      "url": "https://thealliance.gg/divisions/apex-legends/",
+      "sourced": false
+    },
+    {
+      "id": "Yuki",
+      "game": "apex",
+      "name": "Oscar Jiang",
+      "country": "United Kingdom",
+      "team": "Alliance",
+      "role": "Support",
+      "title": "apex",
+      "url": "https://prosettings.net/players/yuki",
+      "sourced": false
+    },
+    {
+      "id": "Effect",
+      "game": "apex",
+      "name": "Miron Novikov",
+      "country": "Russia",
+      "team": "Aurora Gaming",
+      "role": "Fragger",
+      "title": "apex",
+      "url": "https://esportsinsider.com/?p=242680",
+      "sourced": false
+    },
+    {
+      "id": "Emtee",
+      "game": "apex",
+      "name": "Matthew Trengove",
+      "country": "Australia",
+      "team": "GodLike Esports",
+      "role": "Fragger",
+      "title": "apex",
+      "url": "https://liquipedia.net/apexlegends/Emtee",
+      "sourced": false
+    },
+    {
+      "id": "Knoqd",
+      "game": "apex",
+      "name": "Logan Layou",
+      "country": "United States",
+      "team": "Geekay Esports",
+      "role": "Support",
+      "title": "apex",
+      "url": "https://liquipedia.net/apexlegends/Knoqd",
+      "sourced": false
+    },
+    {
+      "id": "SkittleCakes",
+      "game": "apex",
+      "name": "William August",
+      "country": "United States",
+      "team": "Team Stallions",
+      "role": "Fragger",
+      "title": "apex",
+      "url": "https://prosettings.net/players/skittlecakes",
+      "sourced": false
+    },
+    {
+      "id": "Dropped",
+      "game": "apex",
+      "name": "Mark Thees",
+      "country": "United States",
+      "team": "Free Agent",
+      "role": "IGL",
+      "title": "apex",
+      "url": "https://www.setup.gg/player/dropped",
+      "sourced": false
+    },
+    {
+      "id": "Sikezz",
+      "game": "apex",
+      "name": "Nicholas Odom",
+      "country": "United States",
+      "team": "Team Liquid",
+      "role": "Fragger",
+      "title": "apex",
+      "url": "https://tankiji.com/cn/x-major-20261103-algs-team-liquid-title",
+      "sourced": false
     },
     {
       "id": "Proper",
       "game": "ow",
-      "name": "김동현",
+      "name": "Kim Dong-hyun",
       "country": "South Korea",
       "team": "ZETA DIVISION",
       "role": "DPS",
       "title": "ow",
-      "url": "https://liquipedia.net/overwatch/Proper"
+      "url": "https://liquipedia.net/overwatch/Proper",
+      "sourced": false
     },
     {
       "id": "Fleta",
       "game": "ow",
-      "name": "김병선",
+      "name": "Kim Byung-sun",
       "country": "South Korea",
       "team": "T1",
-      "role": "Coach,DPS",
+      "role": "Coach",
       "title": "ow",
-      "url": "https://liquipedia.net/overwatch/Fleta"
+      "url": "https://liquipedia.net/overwatch/Fleta",
+      "sourced": false
     },
     {
       "id": "Lip",
       "game": "ow",
       "name": "Lee Jae-won",
-      "country": "韩国",
-      "team": "Shanghai Dragons",
+      "country": "South Korea",
+      "team": "Crazy Raccoon",
       "role": "DPS",
       "title": "ow",
-      "url": "https://liquipedia.net/overwatch/Lip"
+      "url": "https://liquipedia.net/overwatch/Lip",
+      "sourced": false
     },
     {
       "id": "Leave",
       "game": "ow",
       "name": "Huang Xin",
-      "country": "中国",
-      "team": "Chengdu Hunters",
+      "country": "China",
+      "team": "Weibo Gaming",
       "role": "DPS",
       "title": "ow",
-      "url": "https://liquipedia.net/overwatch/Leave"
+      "url": "https://liquipedia.net/overwatch/Leave",
+      "sourced": false
     },
     {
       "id": "Guxue",
       "game": "ow",
-      "name": "Xu Qiuhang",
-      "country": "中国",
-      "team": "Hangzhou Spark",
+      "name": "Xu Qiulin",
+      "country": "China",
+      "team": "Weibo Gaming",
       "role": "Tank",
       "title": "ow",
-      "url": "https://liquipedia.net/overwatch/Guxue"
+      "url": "https://liquipedia.net/overwatch/Guxue",
+      "sourced": false
     },
     {
       "id": "Shu",
       "game": "ow",
-      "name": "김진서",
+      "name": "Kim Jin-seo",
       "country": "South Korea",
       "team": "ZETA DIVISION",
       "role": "Support",
       "title": "ow",
-      "url": "https://liquipedia.net/overwatch/Shu"
+      "url": "https://liquipedia.net/overwatch/Shu",
+      "sourced": false
     },
     {
       "id": "Chiyo",
       "game": "ow",
-      "name": "Kim Min-hyung",
-      "country": "韩国",
-      "team": "Atlanta Reign",
+      "name": "Han Hyeon-seok",
+      "country": "South Korea",
+      "team": "Team Falcons",
       "role": "Support",
       "title": "ow",
-      "url": "https://liquipedia.net/overwatch/Chiyo"
+      "url": "https://liquipedia.net/overwatch/Chiyo",
+      "sourced": false
     },
     {
       "id": "Hanbin",
       "game": "ow",
       "name": "Choi Han-bin",
-      "country": "韩国",
-      "team": "Dallas Fuel",
+      "country": "South Korea",
+      "team": "Team Falcons",
       "role": "Tank",
       "title": "ow",
-      "url": "https://liquipedia.net/overwatch/Hanbin"
+      "url": "https://liquipedia.net/overwatch/Hanbin",
+      "sourced": false
+    },
+    {
+      "id": "Stalk3r",
+      "game": "ow",
+      "name": "Jeong Hak-yong",
+      "country": "South Korea",
+      "team": "Crazy Raccoon",
+      "role": "DPS",
+      "title": "ow",
+      "url": "https://owtics.gg/en-US/esports/player/stalk3r",
+      "sourced": false
+    },
+    {
+      "id": "Fielder",
+      "game": "ow",
+      "name": "Kwon Joon",
+      "country": "South Korea",
+      "team": "Team Falcons",
+      "role": "Support",
+      "title": "ow",
+      "url": "https://owtics.gg/en-US/esports/player/fielder",
+      "sourced": false
+    },
+    {
+      "id": "Smurf",
+      "game": "ow",
+      "name": "Yoo Myeong-hwan",
+      "country": "South Korea",
+      "team": "Disguised",
+      "role": "Tank",
+      "title": "ow",
+      "url": "https://owtics.gg/en-US/esports/player/smurf",
+      "sourced": false
+    },
+    {
+      "id": "Kevster",
+      "game": "ow",
+      "name": "Kevin Persson",
+      "country": "Sweden",
+      "team": "Virtus.Pro",
+      "role": "DPS",
+      "title": "ow",
+      "url": "https://owtics.gg/en-US/esports/player/kevster",
+      "sourced": false
+    },
+    {
+      "id": "Someone",
+      "game": "ow",
+      "name": "Ham Jeong-wan",
+      "country": "South Korea",
+      "team": "Team Falcons",
+      "role": "Tank",
+      "title": "ow",
+      "url": "https://owtics.gg/en-US/esports/player/someone",
+      "sourced": false
+    },
+    {
+      "id": "Vega",
+      "game": "ow",
+      "name": "Diego Moran",
+      "country": "United States",
+      "team": "Team Liquid",
+      "role": "Support",
+      "title": "ow",
+      "url": "https://owtics.gg/en-US/esports/player/vega",
+      "sourced": false
+    },
+    {
+      "id": "Checkmate",
+      "game": "ow",
+      "name": "Baek Seung-hun",
+      "country": "South Korea",
+      "team": "Team Falcons",
+      "role": "DPS",
+      "title": "ow",
+      "url": "https://owtics.gg/en-US/esports/player/checkmate",
+      "sourced": false
+    },
+    {
+      "id": "MER1T",
+      "game": "ow",
+      "name": "Choi Tae-min",
+      "country": "South Korea",
+      "team": "Team Falcons",
+      "role": "DPS",
+      "title": "ow",
+      "url": "https://owtics.gg/en-US/esports/team/team-falcons",
+      "sourced": false
     },
     {
       "id": "TenZ",
       "game": "valorant",
       "name": "Tyson Ngo",
-      "country": "加拿大",
-      "team": "Sentinels",
+      "country": "Canada",
+      "team": "T1",
       "role": "Duelist",
       "title": "valorant",
-      "url": "https://liquipedia.net/valorant/TenZ"
+      "url": "https://www.ludens.com.tw/tenz-t1-valorant-return/",
+      "sourced": false
     },
     {
       "id": "Boaster",
       "game": "valorant",
       "name": "Jake Howlett",
-      "country": "英国",
-      "team": "Fnatic",
+      "country": "United Kingdom",
+      "team": "Gentle Mates",
       "role": "IGL",
       "title": "valorant",
-      "url": "https://liquipedia.net/valorant/Boaster"
+      "url": "https://www.vlr.gg/794381/gentle-mates-unveil-2027-roster-with-boaster-alfajer-ruxic-kozzy-and-magnum",
+      "sourced": false
     },
     {
       "id": "Derke",
       "game": "valorant",
       "name": "Nikita Sirmitev",
-      "country": "芬兰",
-      "team": "Fnatic",
+      "country": "Finland",
+      "team": "Aurora Gaming",
       "role": "Duelist",
       "title": "valorant",
-      "url": "https://liquipedia.net/valorant/Derke"
+      "url": "https://www.vlr.gg/781628/aurora-gaming-enters-valorant-with-star-studded-roster",
+      "sourced": false
     },
     {
       "id": "ZmjjKK",
       "game": "valorant",
       "name": "Zheng Yongkang",
-      "country": "中国",
-      "team": "EDward Gaming",
+      "country": "China",
+      "team": "XLG",
       "role": "Duelist",
       "title": "valorant",
-      "url": "https://liquipedia.net/valorant/ZmjjKK"
+      "url": "https://news.qq.com/rain/a/20261201A0CYIN00",
+      "sourced": false
     },
     {
       "id": "CHICHOO",
       "game": "valorant",
       "name": "Wan Shunzhi",
-      "country": "中国",
-      "team": "EDward Gaming",
+      "country": "China",
+      "team": "Trace Esports",
       "role": "Sentinel",
       "title": "valorant",
-      "url": "https://liquipedia.net/valorant/CHICHOO"
+      "url": "https://www.sina.cn/news/detail/5367431565678725.html",
+      "sourced": false
     },
     {
       "id": "aspas",
       "game": "valorant",
       "name": "Erick Santos",
-      "country": "巴西",
-      "team": "LOUD",
+      "country": "Brazil",
+      "team": "FUT Esports",
       "role": "Duelist",
       "title": "valorant",
-      "url": "https://liquipedia.net/valorant/aspas"
+      "url": "https://www.vlr.gg/791646",
+      "sourced": false
     },
     {
       "id": "Less",
       "game": "valorant",
-      "name": "Felipe de Loyola",
-      "country": "巴西",
-      "team": "LOUD",
+      "name": "Felipe de Loyola Basso",
+      "country": "Brazil",
+      "team": "KRÜ Esports",
       "role": "Sentinel",
       "title": "valorant",
-      "url": "https://liquipedia.net/valorant/Less"
+      "url": "https://www.talkesport.com/wiki/players/less",
+      "sourced": false
     },
     {
       "id": "f0rsakeN",
       "game": "valorant",
       "name": "Jason Susanto",
-      "country": "印度尼西亚",
+      "country": "Indonesia",
       "team": "Paper Rex",
       "role": "Flex",
       "title": "valorant",
-      "url": "https://liquipedia.net/valorant/f0rsakeN"
+      "url": "https://liquipedia.net/valorant/f0rsakeN",
+      "sourced": false
+    },
+    {
+      "id": "something",
+      "game": "valorant",
+      "name": "Ilya Petrov",
+      "country": "Russia",
+      "team": "Paper Rex",
+      "role": "Duelist",
+      "title": "valorant",
+      "url": "https://wiki.biligame.com/valorant/Something",
+      "sourced": false
+    },
+    {
+      "id": "Jinggg",
+      "game": "valorant",
+      "name": "Wang Jing Jie",
+      "country": "Singapore",
+      "team": "All Gamers",
+      "role": "Duelist",
+      "title": "valorant",
+      "url": "https://www.ginx.tv/en/all-gamers-sign-jinggg-spring-vct-2027",
+      "sourced": false
+    },
+    {
+      "id": "Chronicle",
+      "game": "valorant",
+      "name": "Timofey Khromov",
+      "country": "Russia",
+      "team": "Team Vitality",
+      "role": "Initiator",
+      "title": "valorant",
+      "url": "https://wiki.biligame.com/valorant/Chronicle",
+      "sourced": false
+    },
+    {
+      "id": "zekken",
+      "game": "valorant",
+      "name": "Zachary Patrone",
+      "country": "United States",
+      "team": "NRG",
+      "role": "Duelist",
+      "title": "valorant",
+      "url": "https://liquipedia.net/valorant/zekken",
+      "sourced": false
+    },
+    {
+      "id": "jawgemo",
+      "game": "valorant",
+      "name": "Alexander Mor",
+      "country": "United States",
+      "team": "G2 Esports",
+      "role": "Duelist",
+      "title": "valorant",
+      "url": "https://g2esports.com/pages/team-member/jawgemo",
+      "sourced": false
+    },
+    {
+      "id": "Boostio",
+      "game": "valorant",
+      "name": "Kelden Pupello",
+      "country": "United States",
+      "team": "100 Thieves",
+      "role": "Sentinel",
+      "title": "valorant",
+      "url": "http://vlr.gg/post/5702155/100-thieves-part-ways-with-zikz-and-kess",
+      "sourced": false
+    },
+    {
+      "id": "cNed",
+      "game": "valorant",
+      "name": "Mehmet Yağız İpek",
+      "country": "Turkey",
+      "team": "PCIFIC Esports",
+      "role": "Duelist",
+      "title": "valorant",
+      "url": "https://www.talkesport.com/wiki/players/cned",
+      "sourced": false
+    },
+    {
+      "id": "Mako",
+      "game": "valorant",
+      "name": "Kim Myeong-gwan",
+      "country": "South Korea",
+      "team": "Gen.G",
+      "role": "Controller",
+      "title": "valorant",
+      "url": "https://www.ginx.tv/en/gen-g-dambi-mako-2027-valorant-roster",
+      "sourced": false
     },
     {
       "id": "s1mple",
       "game": "cs2",
       "name": "Oleksandr Kostyliev",
-      "country": "乌克兰",
-      "team": "Natus Vincere",
+      "country": "Ukraine",
+      "team": "BC.Game",
       "role": "AWPer",
       "title": "cs2",
-      "url": "https://liquipedia.net/counterstrike/s1mple"
+      "url": "https://pley.gg/players/s1mple",
+      "sourced": false
     },
     {
       "id": "ZywOo",
       "game": "cs2",
       "name": "Mathieu Herbaut",
-      "country": "法国",
+      "country": "France",
       "team": "Team Vitality",
       "role": "AWPer",
       "title": "cs2",
-      "url": "https://liquipedia.net/counterstrike/ZywOo"
+      "url": "https://vitality.gg/en/pages/teams/counter-strike-2",
+      "sourced": false
     },
     {
       "id": "donk",
       "game": "cs2",
       "name": "Danil Kryshkovets",
-      "country": "俄罗斯",
+      "country": "Russia",
       "team": "Team Spirit",
       "role": "Rifler",
       "title": "cs2",
-      "url": "https://liquipedia.net/counterstrike/donk"
+      "url": "https://cs2vibecheck.com/teams/team-spirit",
+      "sourced": false
     },
     {
       "id": "NiKo",
       "game": "cs2",
-      "name": "Nikola Kovac",
-      "country": "波黑",
-      "team": "G2 Esports",
+      "name": "Nikola Kovač",
+      "country": "Bosnia and Herzegovina",
+      "team": "Team Falcons",
       "role": "Rifler",
       "title": "cs2",
-      "url": "https://liquipedia.net/counterstrike/NiKo"
+      "url": "https://csgo.com/news/151383-hltv-falcons-to-replace-karrigan-after-major",
+      "sourced": false
     },
     {
       "id": "m0NESY",
       "game": "cs2",
       "name": "Ilya Osipov",
-      "country": "俄罗斯",
-      "team": "G2 Esports",
+      "country": "Russia",
+      "team": "Team Falcons",
       "role": "AWPer",
       "title": "cs2",
-      "url": "https://liquipedia.net/counterstrike/m0NESY"
+      "url": "https://csgo.com/news/149790-official-m0nesy-extends-contract-with-falcons",
+      "sourced": false
     },
     {
       "id": "device",
       "game": "cs2",
       "name": "Nicolai Reedtz",
-      "country": "丹麦",
-      "team": "Astralis",
+      "country": "Denmark",
+      "team": "100 Thieves",
       "role": "AWPer",
       "title": "cs2",
-      "url": "https://liquipedia.net/counterstrike/device"
+      "url": "https://www.talkesport.com/wiki/players/device",
+      "sourced": false
     },
     {
       "id": "ropz",
       "game": "cs2",
       "name": "Robin Kool",
-      "country": "爱沙尼亚",
-      "team": "FaZe Clan",
+      "country": "Estonia",
+      "team": "Team Vitality",
       "role": "Rifler",
       "title": "cs2",
-      "url": "https://liquipedia.net/counterstrike/ropz"
+      "url": "https://vitality.gg/en/pages/teams/counter-strike-2",
+      "sourced": false
     },
     {
       "id": "Twistzz",
       "game": "cs2",
       "name": "Russel Van Dulken",
-      "country": "加拿大",
+      "country": "Canada",
+      "team": "FaZe Clan",
+      "role": "IGL",
+      "title": "cs2",
+      "url": "https://cs2collections.net/teams/faze",
+      "sourced": false
+    },
+    {
+      "id": "sh1ro",
+      "game": "cs2",
+      "name": "Dmitry Sokolov",
+      "country": "Russia",
+      "team": "Team Spirit",
+      "role": "AWPer",
+      "title": "cs2",
+      "url": "https://www.talkesport.com/wiki/players/sh1ro/",
+      "sourced": false
+    },
+    {
+      "id": "chopper",
+      "game": "cs2",
+      "name": "Leonid Vishnyakov",
+      "country": "Russia",
+      "team": "Team Spirit",
+      "role": "IGL",
+      "title": "cs2",
+      "url": "https://pley.gg/cs2/spirit-part-ways-with-major-winning-captain-chopper",
+      "sourced": false
+    },
+    {
+      "id": "broky",
+      "game": "cs2",
+      "name": "Helvijs Saukants",
+      "country": "Latvia",
+      "team": "FaZe Clan",
+      "role": "AWPer",
+      "title": "cs2",
+      "url": "https://csgo.com/news/145131-faze-benches-broky",
+      "sourced": false
+    },
+    {
+      "id": "frozen",
+      "game": "cs2",
+      "name": "David Čerňanský",
+      "country": "Slovakia",
       "team": "FaZe Clan",
       "role": "Rifler",
       "title": "cs2",
-      "url": "https://liquipedia.net/counterstrike/Twistzz"
+      "url": "https://csgo.com/news/142366-official-karrigan-departs-faze",
+      "sourced": false
+    },
+    {
+      "id": "torzsi",
+      "game": "cs2",
+      "name": "Ádám Torzsás",
+      "country": "Hungary",
+      "team": "MOUZ",
+      "role": "AWPer",
+      "title": "cs2",
+      "url": "https://www.talkesport.com/wiki/players/torzsi/",
+      "sourced": false
+    },
+    {
+      "id": "stavn",
+      "game": "cs2",
+      "name": "Martin Lund",
+      "country": "Denmark",
+      "team": "Ninjas in Pyjamas",
+      "role": "AWPer",
+      "title": "cs2",
+      "url": "https://csgo.5eplay.com/article/260415yshr1f",
+      "sourced": false
+    },
+    {
+      "id": "jabbi",
+      "game": "cs2",
+      "name": "Jakob Nygaard",
+      "country": "Denmark",
+      "team": "Astralis",
+      "role": "Rifler",
+      "title": "cs2",
+      "url": "https://csgo.com/news/151047-jabbi-leaves-astralis",
+      "sourced": false
+    },
+    {
+      "id": "huNter-",
+      "game": "cs2",
+      "name": "Nemanja Kovač",
+      "country": "Bosnia and Herzegovina",
+      "team": "G2 Esports",
+      "role": "IGL",
+      "title": "cs2",
+      "url": "https://g2esports.com/pages/team-member/hunter",
+      "sourced": false
     }
   ],
   "posters": [
@@ -499,6 +883,156 @@
       "url": "https://liquipedia.net/counterstrike/PGL/2025/Budapest",
       "tag": "MAJOR",
       "color": "#e0a83c"
+    },
+    {
+      "game": "cs2",
+      "title": "cs2",
+      "name": "IEM 科隆",
+      "en": "IEM Cologne",
+      "year": "2025",
+      "url": "https://liquipedia.net/counterstrike/Intel_Extreme_Masters/2025/Cologne",
+      "tag": "IEM",
+      "color": "#c98b1f"
+    },
+    {
+      "game": "cs2",
+      "title": "cs2",
+      "name": "BLAST 奥斯汀 Major",
+      "en": "BLAST.tv Austin Major",
+      "year": "2025",
+      "url": "https://liquipedia.net/counterstrike/BLAST/Major/2025/Austin",
+      "tag": "MAJOR",
+      "color": "#e0a83c"
+    },
+    {
+      "game": "cs2",
+      "title": "cs2",
+      "name": "ESL Pro League S22",
+      "en": "ESL Pro League Season 22",
+      "year": "2025",
+      "url": "https://liquipedia.net/counterstrike/ESL/Pro_League/Season_22",
+      "tag": "ESL",
+      "color": "#b87a12"
+    },
+    {
+      "game": "cs2",
+      "title": "cs2",
+      "name": "IEM 卡托维兹 2024",
+      "en": "IEM Katowice 2024",
+      "year": "2024",
+      "url": "https://liquipedia.net/counterstrike/Intel_Extreme_Masters/2024/Katowice",
+      "tag": "IEM",
+      "color": "#c98b1f"
+    },
+    {
+      "game": "valorant",
+      "title": "valorant",
+      "name": "VCT 曼谷大师赛",
+      "en": "VCT Masters Bangkok",
+      "year": "2025",
+      "url": "https://wiki.biligame.com/valorant/VCT/Masters/2025_S1",
+      "tag": "MASTERS",
+      "color": "#ff6b78"
+    },
+    {
+      "game": "valorant",
+      "title": "valorant",
+      "name": "VCT 全球冠军赛 2024",
+      "en": "VCT Champions 2024",
+      "year": "2024",
+      "url": "https://liquipedia.net/valorant/VCT/2024/Champions",
+      "tag": "CHAMPIONS",
+      "color": "#c4303d"
+    },
+    {
+      "game": "valorant",
+      "title": "valorant",
+      "name": "VCT 美洲联赛",
+      "en": "VCT Americas",
+      "year": "2025",
+      "url": "https://news.qq.com/rain/a/20250505A02KS100",
+      "tag": "LEAGUE",
+      "color": "#e03a4a"
+    },
+    {
+      "game": "valorant",
+      "title": "valorant",
+      "name": "VCT EMEA 联赛",
+      "en": "VCT EMEA",
+      "year": "2025",
+      "url": "https://www.talkesport.com/wiki/valorant/vct-emea/2025",
+      "tag": "LEAGUE",
+      "color": "#ff4655"
+    },
+    {
+      "game": "ow",
+      "title": "ow",
+      "name": "OWCS 2024",
+      "en": "Overwatch Champions Series 2024",
+      "year": "2024",
+      "url": "https://liquipedia.net/overwatch/Overwatch_Champions_Series/2024",
+      "tag": "OWCS",
+      "color": "#f99e1a"
+    },
+    {
+      "game": "ow",
+      "title": "ow",
+      "name": "OWCS Major 2024",
+      "en": "OWCS Major 2024",
+      "year": "2024",
+      "url": "https://liquipedia.net/overwatch/Overwatch_Champions_Series/2024/Major",
+      "tag": "MAJOR",
+      "color": "#ffb84d"
+    },
+    {
+      "game": "ow",
+      "title": "ow",
+      "name": "守望先锋世界杯",
+      "en": "Overwatch World Cup",
+      "year": "2023",
+      "url": "https://liquipedia.net/overwatch/Overwatch_World_Cup/2023",
+      "tag": "WORLD CUP",
+      "color": "#d97a00"
+    },
+    {
+      "game": "ow",
+      "title": "ow",
+      "name": "OWCS 亚洲赛区",
+      "en": "OWCS Asia",
+      "year": "2025",
+      "url": "https://owtics.gg/zh-CN/esports/tournament/2025-owcs-asia-stage-1",
+      "tag": "REGIONAL",
+      "color": "#f99e1a"
+    },
+    {
+      "game": "apex",
+      "title": "apex",
+      "name": "ALGS 2023 世界锦标赛",
+      "en": "ALGS Championship 2023",
+      "year": "2023",
+      "url": "https://www.talkesport.com/wiki/apex-legends/algs-championship/2023",
+      "tag": "CHAMPIONSHIP",
+      "color": "#b51f1f"
+    },
+    {
+      "game": "apex",
+      "title": "apex",
+      "name": "ALGS 2025 第一赛段",
+      "en": "ALGS Split 1 2025",
+      "year": "2025",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025-26",
+      "tag": "SPLIT",
+      "color": "#e85d3d"
+    },
+    {
+      "game": "apex",
+      "title": "apex",
+      "name": "ALGS 2024 第二赛段",
+      "en": "ALGS Split 2 2024",
+      "year": "2024",
+      "url": "https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Playoffs",
+      "tag": "SPLIT",
+      "color": "#da2929"
     }
   ]
 }

@@ -71,7 +71,7 @@ export default function EsportsBoard({ titles = [], events = [], teams = [], mil
 
       <div className="esports-section-head">
         <div><span className="eyebrow">PLAYERS / 职业选手</span><h2>选手档案</h2></div>
-        <span className="esports-count">{filteredPlayers.length} 名选手 · LIQUIPEDIA</span>
+        <span className="esports-count">{filteredPlayers.length} 名选手 · 2026-12 快照</span>
       </div>
       <div className="player-grid">
         {filteredPlayers.map((p) => (
@@ -89,7 +89,7 @@ export default function EsportsBoard({ titles = [], events = [], teams = [], mil
 
       <div className="esports-section-head">
         <div><span className="eyebrow">POSTERS / 官方视觉</span><h2>赛事海报</h2></div>
-        <span className="esports-count">{filteredPosters.length} 张 · LIQUIPEDIA</span>
+        <span className="esports-count">{filteredPosters.length} 张 · 2026-12 快照</span>
       </div>
       <div className="poster-grid">
         {filteredPosters.map((p) => (
