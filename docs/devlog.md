@@ -3,6 +3,39 @@
 > 规则：每一次合并回 main 的功能/修复/重构，都在这里追加一条；写清「改了什么、为什么、怎么验证、影响面」。
 > 对外公告仍写在 `data/updates.json`（站点 `/updates.html`），本文件面向开发过程。
 
+## 2026-12-14 · P1 内容管线与工程优化
+
+### 改动
+
+- 双链提取统一到 `markdown.js` 的 `extractWikiTargets()`：图谱、反链与正文共用同一套代码屏蔽规则；新增 `scanHeadingIds()`，构建第一遍只扫描标题锚点，第二遍复用，不再重复跑 marked/highlight。
+- 搜索索引不再截断每节 3000 字，无标题笔记也生成伪小节进入索引；SW 内容指纹排除 `search-index.json` / `feed.xml` / `sw.js`，避免时间戳让缓存桶每次失效。
+- `/api/messages` 与 `/api/contact` 补齐同源 + `application/json` 校验；新增 `clientIp()`，仅在 `TRUST_PROXY=1` 时读取 `X-Forwarded-For`，修复反代下所有用户共用一个限流桶的问题；私有接口的 OPTIONS 不再返回 ACAO。
+- 字体栈改为 Urbanist 优先、Noto Sans SC 兜底中文；知识库分区可收起；ACG 筛选同步隐藏目录锚点；说说页去掉嵌套 `<main>`；首页音乐 `preload=none` 且不在初始化时主动播放。
+- `scripts/sync-vault.mjs` 加路径守护（目标必须在仓库内且非仓库根、源目标不互为父子）与临时目录原子替换；`check-links.js` 统一 scheme 白名单与资源 URL 解码。
+- 文档：README 去掉随数据漂移的固定产物数量，CHANGELOG 补 `[Unreleased]`，`docs/api.md` 补 `/api/messages` 与 `TRUST_PROXY` 说明。
+
+### 原因
+
+- 上一轮 P0 修复后的体检遗留项：双链三套解析不一致、构建两遍全量渲染、搜索漏内容、反代限流退化、文档与代码漂移。
+
+### 验证
+
+- `npm test` 9 项通过；无笔记与临时 vault 两种模式 `npm run build` + `npm run check` 全绿（临时 vault：389 个 HTML、17,573 条链接、5,124 个资源全部可达）。
+- 接口专项：跨站留言返回 403、错误 `Content-Type` 返回 415、正常提交返回 201；自检留言已清理。
+- vault 同步专项：目标为仓库根 / 父目录均被拒绝，正常目标同步成功；测试目录已清理。
+
+### 决策与取舍
+
+- 标题 id 第一遍扫描复用第二遍渲染：用同一套 `prepare()` 逻辑计算，避免两套实现漂移导致锚点误判。
+- `X-Forwarded-For` 默认不信任，只有显式 `TRUST_PROXY=1` 才启用，防止客户端伪造 IP 绕过限流；反代层需覆盖该头。
+- README 不再写死产物数量：数据快照变化后数字会漂移，改为让 `npm run check` 输出作为事实来源。
+
+### 影响面
+
+- 内容管线：`markdown.js`、`relations.js`、`build.js`、搜索索引与 SW 缓存。
+- 接口：`/api/messages`、`/api/contact`、`/api/search` 的限流键；新增 `TRUST_PROXY` 配置。
+- 页面：首页字体与音乐加载、知识库分区交互、ACG 目录、说说页 DOM 结构。
+
 ## 2026-12-12 · P0 安全与无障碍修复
 
 ### 改动
