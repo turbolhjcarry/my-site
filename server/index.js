@@ -214,7 +214,31 @@ function readBody(req) {
   });
 }
 
+const TRUST_PROXY = process.env.TRUST_PROXY === '1';
+
+/** 反代部署时需设置 TRUST_PROXY=1，否则一律用直连地址，避免客户端伪造 XFF。 */
+function clientIp(req) {
+  if (TRUST_PROXY) {
+    const xff = req.headers['x-forwarded-for'];
+    if (typeof xff === 'string') {
+      const first = xff.split(',')[0].trim();
+      if (first) return first;
+    }
+  }
+  return req.socket.remoteAddress || 'unknown';
+}
+
+/** 公开写接口也要求同源 + JSON，避免跨站提交垃圾数据。 */
+function checkWriteRequest(req, res) {
+  if (!sameOrigin(req)) { json(res, 403, { error: 'forbidden origin' }); return false; }
+  const ct = String(req.headers['content-type'] || '').toLowerCase();
+  if (!ct.startsWith('application/json')) { json(res, 415, { error: 'application/json required' }); return false; }
+  return true;
+}
+
 async function handleApi(req, res, url) {
+  // 私有接口的 OPTIONS 不带 ACAO，且与文档策略一致
+  res.tsPrivateApi = /^\/api\/(?:auth|admin|account)\//.test(url.pathname);
   if (req.method === 'OPTIONS') return json(res, 204, {});
   if (url.pathname.startsWith('/api/auth/') || url.pathname.startsWith('/api/admin/') || url.pathname.startsWith('/api/account/')) {
     return handleAccountApi(req, res, url);
@@ -232,7 +256,7 @@ async function handleApi(req, res, url) {
     });
   }
   if (url.pathname === '/api/search') {
-    if (!allow('search:' + (req.socket.remoteAddress || 'unknown'), 60)) {
+    if (!allow('search:' + clientIp(req), 60)) {
       return json(res, 429, { error: 'too many requests' });
     }
     const q = url.searchParams.get('q') || '';
@@ -244,7 +268,8 @@ async function handleApi(req, res, url) {
       return json(res, 200, { messages: items });
     }
     if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
-    const ip = req.socket.remoteAddress || 'unknown';
+    if (!checkWriteRequest(req, res)) return;
+    const ip = clientIp(req);
     if (!allow('message:' + ip, 5)) return json(res, 429, { error: '留言太频繁，请一分钟后再试。' });
     let payload;
     try { payload = await readBody(req); }
@@ -269,7 +294,8 @@ async function handleApi(req, res, url) {
   }
   if (url.pathname === '/api/contact') {
     if (req.method !== 'POST') return json(res, 405, { error: 'method not allowed' });
-    const ip = req.socket.remoteAddress || 'unknown';
+    if (!checkWriteRequest(req, res)) return;
+    const ip = clientIp(req);
     if (!allow(ip)) return json(res, 429, { error: 'too many requests' });
     let payload;
     try { payload = await readBody(req); }
