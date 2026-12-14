@@ -17,6 +17,7 @@
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+3400-4DBF, U+4E00-9FFF, U+3000-303F, U+FF00-FFEF;
 }
 @font-face {
   font-family: 'Noto Sans SC';
@@ -59,7 +60,7 @@
   --radius-sm: 10px;
   --shadow: 0 26px 70px rgba(1, 5, 14, 0.5);
   --w: 1240px;
-  --font-sans: 'Noto Sans SC', 'Urbanist', -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'Urbanist', 'Noto Sans SC', -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Noto Sans SC', monospace;
   --ease: cubic-bezier(0.22, 0.68, 0.24, 1);
   --theme-x: 50vw;

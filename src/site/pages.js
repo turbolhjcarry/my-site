@@ -245,7 +245,7 @@ export function reloadPage(ctx) {
           </div>
         </div>
         <p class="home-music-hint" data-music-hint hidden>浏览器限制自动播放，点击播放</p>
-        <audio data-music-audio preload="auto" playsinline></audio>
+        <audio data-music-audio preload="none" playsinline></audio>
         <script type="application/json" data-music-data>${JSON.stringify(musicTracks).replace(/</g, '\\u003c')}</script>
       </div>` : '';
 
@@ -1683,7 +1683,7 @@ ${adminUi ? `<div class="moments-admin-bar" data-moments-admin hidden>
   <button class="btn btn-primary" type="button" data-moment-new>写说说</button>
 </div>` : ''}
 <div class="moments-layout">
-  <main class="moments-feed">${cards}</main>
+  <div class="moments-feed">${cards}</div>
   <aside class="moments-side">
     <section class="side-card status-card">
       <h3 class="side-card-title">我的状态</h3>

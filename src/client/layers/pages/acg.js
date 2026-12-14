@@ -10,7 +10,10 @@
     chip.addEventListener('click', function () {
       var filter = chip.getAttribute('data-acg-filter');
       chapters.forEach(function (chapter) {
-        chapter.hidden = !(filter === '*' || chapter.getAttribute('data-medium') === filter);
+        var visible = filter === '*' || chapter.getAttribute('data-medium') === filter;
+        chapter.hidden = !visible;
+        var link = document.querySelector('.acg-shelf-link[href="#' + chapter.id + '"]');
+        if (link) link.hidden = !visible;
       });
       chips.forEach(function (btn) {
         var active = btn === chip;
