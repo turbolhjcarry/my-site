@@ -20,7 +20,7 @@ description: 维护 TURBO SPARK 的接口文档、开发日志与版本迭代。
 2. 更新对应条目：字段表、示例 JSON、状态码。
 3. 新增接口要补：认证要求、同源/JSON 约束、角色要求、限流、失败示例。
 4. 禁止写入真实账号、Cookie、密钥、内网地址。
-5. 文档里的示例值必须能对上代码（如 `build.status` 只能是 `idle/running/done/failed`）。
+5. 文档里的示例值必须能对上代码（如 `build.status` 只能是 `idle/running/done/error`，以 `docs/api.md` 为准）。
 
 验证方式：按文档用 `curl.exe` 实打一遍（PowerShell 用临时 JSON 文件传参）。
 

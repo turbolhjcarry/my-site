@@ -31,8 +31,8 @@ git status --short
 放在仓库外，避免污染工作区：
 
 ```powershell
-$root = "E:\Mywebsite"
-$wt   = "E:\Mywebsite-worktrees\acg"
+$root = git rev-parse --show-toplevel
+$wt   = Join-Path (Split-Path $root) "my-site-worktrees\acg"
 git worktree add -b feat/acg $wt dev
 New-Item -ItemType Junction -Path "$wt\node_modules" -Target "$root\node_modules"
 ```
@@ -86,7 +86,7 @@ git push origin feat/acg feat/index feat/auth dev
 ## 6. 清理
 
 ```powershell
-git worktree remove E:\Mywebsite-worktrees\acg
+git worktree remove "$wt"
 git worktree prune
 ```
 

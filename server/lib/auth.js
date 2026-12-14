@@ -203,7 +203,9 @@ export function parseCookies(req) {
   for (const part of String(req.headers.cookie || '').split(';')) {
     const at = part.indexOf('=');
     if (at < 0) continue;
-    out[part.slice(0, at).trim()] = decodeURIComponent(part.slice(at + 1).trim());
+    const key = part.slice(0, at).trim();
+    try { out[key] = decodeURIComponent(part.slice(at + 1).trim()); }
+    catch { out[key] = ''; }
   }
   return out;
 }

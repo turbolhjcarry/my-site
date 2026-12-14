@@ -28,9 +28,17 @@
     el.classList.toggle('is-hot', !!hot);
   }
 
+  var queued = false;
+  var pending = null;
   document.addEventListener('pointermove', function (e) {
     if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-    place(e);
+    pending = { clientX: e.clientX, clientY: e.clientY, target: e.target };
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () {
+      queued = false;
+      if (pending) place(pending);
+    });
   }, { passive: true });
 
   document.addEventListener('pointerdown', function () { el.classList.add('is-down'); }, { passive: true });

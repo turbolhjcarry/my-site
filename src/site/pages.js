@@ -142,7 +142,7 @@ export function buildSidebar(ctx, currentId) {
     tech.length ? sectionLabel('技术笔记', 'TECH') + tech.map(renderGroup).join('') : '',
     proj.length ? sectionLabel('项目档案', 'PROJECTS') + proj.map(renderGroup).join('') : '',
   ].join('');
-  return `<aside class="sidebar" aria-label="知识库目录"><div class="sidebar-head"><a href="${ctx.url('knowledge', 'index.html')}">知识库 · ${ctx.notes.length} 篇</a><input class="side-filter" id="side-filter" type="search" placeholder="筛选目录" autocomplete="off"></div><div class="side-body">${body}</div></aside>`;
+  return `<aside class="sidebar" aria-label="知识库目录"><div class="sidebar-head"><a href="${ctx.url('knowledge', 'index.html')}">知识库 · ${ctx.notes.length} 篇</a><input class="side-filter" id="side-filter" type="search" aria-label="筛选目录" placeholder="筛选目录" autocomplete="off"></div><div class="side-body">${body}</div></aside>`;
 }
 
 /**

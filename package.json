@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "本地个人网站：Obsidian 知识库 + GitHub 项目",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node build.js",
     "check": "node scripts/check-links.js",

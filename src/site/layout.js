@@ -329,7 +329,7 @@ ${section === 'games' || section === 'esports' ? '<canvas class="hero-particles"
 <div class="search-overlay" id="search-overlay" hidden>
   <div class="search-box" role="dialog" aria-modal="true" aria-label="搜索知识库">
     <div class="search-head"><span>SEARCH / 知识库</span><kbd>Esc</kbd></div>
-    <input type="search" id="search-input" placeholder="搜索记录标题、正文、标签…" autocomplete="off" spellcheck="false">
+    <input type="search" id="search-input" aria-label="搜索知识库" placeholder="搜索记录标题、正文、标签…" autocomplete="off" spellcheck="false">
     <div class="search-results" id="search-results" aria-live="polite"></div>
     <div class="search-hint"><kbd>↑↓</kbd> 选择 <kbd>Enter</kbd> 打开</div>
   </div>

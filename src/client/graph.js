@@ -277,6 +277,8 @@
   canvas.addEventListener('dblclick', function () { resetView(); });
 
   canvas.addEventListener('wheel', function (e) {
+    // 不拦截普通滚动；仅 Ctrl/⌘ + 滚轮时缩放，避免用户被困在图谱区域。
+    if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
     var rect = canvas.getBoundingClientRect();
     var mx = e.clientX - rect.left;
@@ -294,7 +296,11 @@
   buttons.forEach(function (btn) {
     btn.addEventListener('click', function () {
       state.filter = btn.getAttribute('data-graph-filter') || 'all';
-      buttons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      buttons.forEach(function (b) {
+        var active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
       state.hover = null;
       if (tip) tip.hidden = true;
       draw();

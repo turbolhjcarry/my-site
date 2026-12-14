@@ -15,12 +15,13 @@ export default function EsportsBoard({ titles = [], events = [], teams = [], mil
   return (
     <div className="esports-board">
       <div className="esports-switch" role="group" aria-label="筛选电竞项目">
-        <button type="button" className={active === 'all' ? 'is-active' : ''} onClick={() => setActive('all')}>全部项目</button>
+        <button type="button" className={active === 'all' ? 'is-active' : ''} aria-pressed={active === 'all'} onClick={() => setActive('all')}>全部项目</button>
         {titles.map((t) => (
           <button
             key={t.key}
             type="button"
             className={active === t.key ? 'is-active' : ''}
+            aria-pressed={active === t.key}
             style={{ '--title-color': t.color }}
             onClick={() => setActive(t.key)}
           >{t.name}</button>

@@ -63,11 +63,16 @@ let cachedIndex = null;
 let cachedMtime = 0;
 
 function loadIndex() {
-  const stat = fs.statSync(INDEX_FILE);
-  if (cachedIndex && stat.mtimeMs === cachedMtime) return cachedIndex;
-  cachedIndex = JSON.parse(fs.readFileSync(INDEX_FILE, 'utf8'));
-  cachedMtime = stat.mtimeMs;
-  return cachedIndex;
+  if (!fs.existsSync(INDEX_FILE)) return { notes: [], projects: [], shards: [], sectionCount: 0, builtAt: null };
+  try {
+    const stat = fs.statSync(INDEX_FILE);
+    if (cachedIndex && stat.mtimeMs === cachedMtime) return cachedIndex;
+    cachedIndex = JSON.parse(fs.readFileSync(INDEX_FILE, 'utf8'));
+    cachedMtime = stat.mtimeMs;
+    return cachedIndex;
+  } catch {
+    return { notes: [], projects: [], shards: [], sectionCount: 0, builtAt: null };
+  }
 }
 
 let cachedDocs = null;
@@ -81,6 +86,7 @@ function loadSearchDocs(index) {
   for (const shard of index.shards || []) {
     try {
       const file = path.resolve(DIST, '.' + String(shard.href || ''));
+      if (!file.startsWith(DIST + path.sep)) continue;
       const data = JSON.parse(fs.readFileSync(file, 'utf8'));
       if (Array.isArray(data.docs)) docs.push(...data.docs);
     } catch { /* 单个分片缺失时跳过，其余分片仍可检索 */ }
@@ -143,7 +149,8 @@ function search(query, limit) {
     .sort((a, b) => b.score - a.score);
   const perNote = new Map();
   const picked = [];
-  const max = Math.min(Math.max(Number(limit) || 12, 1), 50);
+  const parsedLimit = Number(limit);
+  const max = Math.min(Math.max(Number.isFinite(parsedLimit) ? parsedLimit : 12, 1), 50);
   for (const hit of hits) {
     const count = perNote.get(hit.doc.note) || 0;
     if (count >= 2) continue;
@@ -203,7 +210,7 @@ function readBody(req) {
     const chunks = [];
     req.on('data', (chunk) => {
       size += chunk.length;
-      if (size > MAX_BODY) { reject(new Error('payload too large')); req.destroy(); return; }
+      if (size > MAX_BODY) { reject(Object.assign(new Error('payload too large'), { status: 413 })); req.pause(); return; }
       chunks.push(chunk);
     });
     req.on('end', () => {
@@ -463,6 +470,12 @@ function startBuild() {
       if (buildState.log.length > 240) buildState.log.shift();
     }
   };
+  child.on('error', (err) => {
+    buildState.status = 'failed';
+    buildState.finishedAt = new Date().toISOString();
+    buildState.code = 1;
+    buildState.log.push(`启动构建失败：${err.message}`);
+  });
   child.stdout.on('data', collect);
   child.stderr.on('data', collect);
   child.on('close', (code) => {
@@ -629,7 +642,7 @@ async function handleAccountApi(req, res, url) {
         [person.name, (v) => { profile.person.name = v; }, 40],
         [person.role, (v) => { profile.person.role = v; }, 120],
         [person.location, (v) => { profile.person.location = v; }, 60],
-        [body.siteUrl, (v) => { profile.siteUrl = v.replace(/\/+$/, ''); }, 200],
+        [body.siteUrl, (v) => { const cleaned = v.replace(/\/+$/, ''); if (cleaned) profile.siteUrl = cleaned; }, 200],
       ];
       for (const [raw, apply, max] of fields) {
         const value = pickText(raw, max);
@@ -719,7 +732,10 @@ const server = http.createServer(async (req, res) => {  const url = new URL(req.
     return serveStatic(req, res, url);
   } catch (err) {
     console.error('[server]', err);
-    if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+    if (url.pathname.startsWith('/api/') && !res.headersSent) {
+      return json(res, err.status || 500, { error: '服务器内部错误' });
+    }
+    if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS });
     res.end('internal error');
   }
 });

@@ -25,20 +25,29 @@ let checked = 0;
 let assetsChecked = 0;
 const bad = [];
 const RESOURCE_RE = /<(?:link|script|img|source)\b[^>]*\b(?:href|src)="([^"]+)"/g;
+const SRCSET_RE = /\bsrcset="([^"]+)"/g;
+
+function checkAsset(rel, file, raw) {
+  assetsChecked++;
+  if (/^(?:https?:|data:|blob:|mailto:|tel:|javascript:|\/\/|#)/i.test(raw)) return;
+  const rawPath = raw.split('#')[0].split('?')[0];
+  if (!rawPath) return;
+  const decoded = rawPath.split('/').map(decodeURIComponent).join('/');
+  const target = decoded.startsWith('/')
+    ? path.join(DIST, decoded.replace(/^\/+/, ''))
+    : path.join(path.dirname(file), decoded);
+  if (!fs.existsSync(target)) bad.push(`${rel}: 资源缺失 ${raw}`);
+}
+
 for (const f of files) {
   const html = fs.readFileSync(f, 'utf8');
   const rel = path.relative(DIST, f).replace(/\\/g, '/');
-  for (const m of html.matchAll(RESOURCE_RE)) {
-    const raw = m[1];
-    assetsChecked++;
-    if (/^(?:https?:|data:|blob:|mailto:|tel:|javascript:|\/\/|#)/i.test(raw)) continue;
-    const rawPath = raw.split('#')[0].split('?')[0];
-    if (!rawPath) continue;
-    const decoded = rawPath.split('/').map(decodeURIComponent).join('/');
-    const target = decoded.startsWith('/')
-      ? path.join(DIST, decoded.replace(/^\/+/, ''))
-      : path.join(path.dirname(f), decoded);
-    if (!fs.existsSync(target)) bad.push(`${rel}: 资源缺失 ${raw}`);
+  for (const m of html.matchAll(RESOURCE_RE)) checkAsset(rel, f, m[1]);
+  for (const m of html.matchAll(SRCSET_RE)) {
+    for (const part of m[1].split(',')) {
+      const url = part.trim().split(/\s+/)[0];
+      if (url) checkAsset(rel, f, url);
+    }
   }
   for (const m of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
     const href = m[1];
