@@ -1,3 +1,10 @@
+/**
+ * Markdown 渲染管线（零框架）。
+ * - splitFrontmatter：拆出 YAML frontmatter 与正文
+ * - createEngine().render()：双链 [[Note#anchor|alias]] 四级回退解析、代码块占位防误解析
+ * - 标题 slug 与重名去重、目录（TOC）生成、失效锚点降级并计数
+ * 构建时跑两遍：第一遍只收集锚点，第二遍带着全部锚点做跨页链接校验。
+ */
 import { Marked } from 'marked';
 import { markedHighlight } from 'marked-highlight';
 import hljs from 'highlight.js';

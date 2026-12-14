@@ -1,0 +1,31 @@
+/* 收藏按钮：挂在页头区域。 */
+.bookmark-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 5px 14px;
+  font: 600 12px/1.5 var(--font-sans);
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease);
+}
+
+.bookmark-btn:hover,
+.bookmark-btn:focus-visible {
+  color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.bookmark-btn.is-on {
+  color: var(--accent-soft);
+  background: rgba(2, 158, 235, 0.14);
+  border-color: var(--accent);
+}
+
+@media print {
+  .bookmark-btn { display: none !important; }
+}

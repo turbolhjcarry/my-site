@@ -1,3 +1,4 @@
+/* 电竞百科岛屿：按项目筛选赛事、战队、选手与海报。 */
 import { useMemo, useState } from 'react';
 
 export default function EsportsBoard({ titles = [], events = [], teams = [], milestones = [], players = [], posters = [] }) {

@@ -1,3 +1,4 @@
+/* 知识图谱：把 relations 产出的节点与边画到 canvas，支持拖拽、悬停高亮与缩放。 */
 (function () {
   'use strict';
   var canvas = document.getElementById('graph-canvas');

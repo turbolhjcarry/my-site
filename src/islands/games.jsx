@@ -1,3 +1,4 @@
+/* 游戏库岛屿：搜索、类型/平台/状态筛选、排序与分页。 */
 import { useEffect, useMemo, useState } from 'react';
 
 const SORTS = [

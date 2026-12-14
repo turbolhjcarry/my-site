@@ -1,3 +1,5 @@
+/* 后台面板：概览 / 留言 / 站点配置 / 构建 / 数据（访问统计、导出、外链巡检）。
+   依赖 /api/admin/* 接口，未登录或非管理员会被重定向到登录页。 */
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);
@@ -48,6 +50,62 @@
     loadStats();
     loadInbox();
     loadConfig();
+    loadData();
+  }
+
+  /* 数据：访问统计 / 导出 / 外链巡检 */
+  async function loadData() {
+    const top = $('#visit-top');
+    if (!top) return;
+    try {
+      const v = await api('/api/admin/visits');
+      $('#visit-total').textContent = Number(v.total || 0).toLocaleString();
+      const days = v.days || [];
+      $('#visit-days').textContent = days.reduce((n, d) => n + d.count, 0).toLocaleString();
+      top.innerHTML = (v.top || []).length
+        ? v.top.map((row) => `<article class="admin-msg"><header><b>${escapeHtml(row.path)}</b><span>${row.count} 次</span></header></article>`).join('')
+        : '<p class="admin-empty">还没有访问记录。</p>';
+    } catch (err) {
+      top.innerHTML = `<p class="admin-empty">${escapeHtml(err.message)}</p>`;
+    }
+
+    const health = $('#link-health');
+    try {
+      const { report } = await api('/api/admin/link-health');
+      if (!report) health.innerHTML = '<p class="admin-empty">尚未巡检。运行 npm run check:external 后刷新。</p>';
+      else {
+        const failed = report.failed || [];
+        health.innerHTML = `<article class="admin-msg"><header><b>${escapeHtml(report.checkedAt || '')}</b><span>检查 ${report.total || 0} 个外链，失败 ${failed.length}</span></header></article>`
+          + (failed.length
+            ? failed.slice(0, 40).map((f) => `<article class="admin-msg"><header><b>${escapeHtml(f.url)}</b><span>${escapeHtml(String(f.status || f.error || ''))}</span></header></article>`).join('')
+            : '<p class="admin-empty">全部外链可访问。</p>');
+      }
+    } catch (err) {
+      health.innerHTML = `<p class="admin-empty">${escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  const exportBtn = $('#export-run');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', async () => {
+      const msg = $('#export-msg');
+      exportBtn.disabled = true;
+      try {
+        const data = await api('/api/admin/export');
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `site-export-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(a.href);
+        if (msg) { msg.textContent = '已导出。'; msg.hidden = false; }
+      } catch (err) {
+        if (msg) { msg.textContent = err.message; msg.hidden = false; }
+      }
+      exportBtn.disabled = false;
+    });
   }
 
   /* 概览 */

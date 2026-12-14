@@ -1,3 +1,4 @@
+/* 把本地知识库复制到仓库内 .vault/（原子替换 + 路径防护），供 CI 或换机后构建使用。 */
 import fs from 'node:fs';
 import path from 'node:path';
 

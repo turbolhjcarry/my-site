@@ -1,3 +1,10 @@
+/**
+ * 站点外壳与资源编排。
+ * - NAV：主导航与分区 key，ALL_SECTIONS 决定构建时预生成哪些图层包
+ * - renderPage()：拼 <head>（CSP hash 对应的 Speculation Rules、资源指纹、SEO 元信息）与导航/页脚
+ * - layerFilesForSection()：按分区裁剪 src/client/layers 下的增量层，避免全站加载无关脚本
+ * 图层文件名与 CSS 变量约定见 src/client/layers 下各文件头部注释。
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -38,6 +45,9 @@ const PAGE_LAYER_SECTIONS = {
   'relations.css': ['knowledge', 'projects'],
   'graph.css': ['knowledge'],
   'comments.css': ['knowledge'],
+  'site-map.css': ['sitemap', 'tags', 'calendar'],
+  'links-apply.css': ['links'],
+  'links-apply.js': ['links'],
 };
 const MODULE_LAYER_SECTIONS = {
   'achievements.css': ['achievements'],
@@ -98,6 +108,7 @@ const NAV = [
 export const ALL_SECTIONS = [...new Set([
   ...NAV.flatMap((n) => [n.key, ...(n.children || []).map((c) => c.key)]),
   'account', 'login', 'register', 'admin', 'tutorials', 'about', '404',
+  'sitemap', 'tags', 'calendar',
 ])];
 
 const layerFilesCache = new Map();

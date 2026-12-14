@@ -1,3 +1,8 @@
+/**
+ * 关系构建：把笔记双链、项目引用与标签汇总成
+ * 出链（outgoing）/ 反链（backlinks）/ 图谱边（graph.edges）与统计，
+ * 供知识库、图谱页与阅读页的「相关笔记」使用。
+ */
 import { extractWikiTargets } from './markdown.js';
 
 const SKIP_TAG_PREFIX = '图谱/';

@@ -1,3 +1,4 @@
+/* 说说页：列表渲染、编辑弹窗（焦点陷阱 + Esc）、待办勾选与后台增删改。 */
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);

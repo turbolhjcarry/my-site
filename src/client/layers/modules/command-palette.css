@@ -1,0 +1,137 @@
+/* 命令面板。 */
+.cmd-trigger {
+  position: fixed;
+  left: 20px;
+  bottom: 74px;
+  z-index: 80;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font: 700 16px/1 var(--font-sans);
+  color: var(--text);
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.cmd-trigger:hover,
+.cmd-trigger:focus-visible {
+  color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.cmd-palette {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 16px 24px;
+  background: rgba(3, 8, 18, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.cmd-palette[hidden] { display: none; }
+
+.cmd-box {
+  width: min(640px, 100%);
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.cmd-input {
+  width: 100%;
+  padding: 16px 18px;
+  font: 500 15px/1.4 var(--font-sans);
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  outline: none;
+}
+
+.cmd-input::placeholder { color: var(--faint); }
+
+.cmd-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.cmd-group {
+  padding: 10px 10px 6px;
+  font: 700 11px/1.2 var(--font-sans);
+  letter-spacing: 0.12em;
+  color: var(--faint);
+}
+
+.cmd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 10px;
+  font: 500 14px/1.4 var(--font-sans);
+  color: var(--text);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.cmd-item.is-sel,
+.cmd-item:hover {
+  background: rgba(2, 158, 235, 0.16);
+}
+
+.cmd-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmd-meta {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cmd-empty {
+  margin: 0;
+  padding: 18px 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.cmd-hint {
+  margin: 0;
+  padding: 10px 18px;
+  font-size: 11px;
+  color: var(--faint);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 600px) {
+  .cmd-trigger { left: 12px; bottom: 68px; }
+  .cmd-palette { padding-top: 8vh; }
+}
+
+@media print {
+  .cmd-trigger,
+  .cmd-palette { display: none !important; }
+}

@@ -1,3 +1,4 @@
+/* 导入 Steam 库存快照到 data/steam-library.json，解析数量异常时拒绝覆盖旧数据。 */
 import fs from 'node:fs';
 import path from 'node:path';
 

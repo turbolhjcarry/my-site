@@ -18,7 +18,12 @@
       "accent": "#4fa3c7",
       "accent2": "#0f2530",
       "summary": "三十四岁的家里蹲在事故后转生到剑与魔法的世界，带着前世记忆从婴儿重新开始。学魔术、犯错、承担后果，把一次失败的人生慢慢重写成愿意认真活下去的样子。",
-      "tags": ["异世界", "成长", "转生", "家庭"],
+      "tags": [
+        "异世界",
+        "成长",
+        "转生",
+        "家庭"
+      ],
       "note": "第 3 期定于 2026 年播出。把「重新开始」写得足够慢，也足够具体。"
     },
     {
@@ -38,7 +43,12 @@
       "accent": "#fcee0a",
       "accent2": "#ff2d78",
       "summary": "夜之城的少年大卫在失去母亲后装上军用义体，被边缘行者团队捡起。霓虹、速度和暴力都在推着他往前，而「成为传奇」的价码，从来不是他能决定的。",
-      "tags": ["赛博朋克", "夜之城", "悲剧", "TRIGGER"],
+      "tags": [
+        "赛博朋克",
+        "夜之城",
+        "悲剧",
+        "TRIGGER"
+      ],
       "note": "十集讲完一场燃烧，节奏与配色都值得反复看。"
     },
     {
@@ -58,7 +68,12 @@
       "accent": "#c19d53",
       "accent2": "#8f8877",
       "summary": "交界地破碎之后，褪色者被赐福重新唤醒，去收集大卢恩、修补法环。开放世界把选择权交还给玩家：去哪里、信谁、为何而战，都由脚步决定。",
-      "tags": ["开放世界", "魂系", "碎片叙事", "交界地"],
+      "tags": [
+        "开放世界",
+        "魂系",
+        "碎片叙事",
+        "交界地"
+      ],
       "note": "地图本身就是叙事，第一次走出宁姆格福的瞬间很难复制。"
     },
     {
@@ -78,8 +93,132 @@
       "accent": "#796bae",
       "accent2": "#fec382",
       "summary": "高中生菜月昴被召唤到异世界，只得到「死亡回归」这一种能力。每次死亡都回到过去，他必须在没人记得的循环里，一次次把重要的人从结局里拉回来。",
-      "tags": ["轮回", "异世界", "心理", "WHITE FOX"],
+      "tags": [
+        "轮回",
+        "异世界",
+        "心理",
+        "WHITE FOX"
+      ],
       "note": "把「读档」写成代价，而不是外挂。"
+    },
+    {
+      "id": "frieren",
+      "cn": "葬送的芙莉莲",
+      "sub": "Frieren: Beyond Journey's End",
+      "jp": "葬送のフリーレン",
+      "en": "FRIEREN: BEYOND JOURNEY'S END",
+      "medium": "anime",
+      "kind": "TV 动画",
+      "year": "2023",
+      "date": "2023-09-29",
+      "studio": "MADHOUSE",
+      "director": "斋藤圭一郎（第 1 期）/ 北川朋哉（第 2 期）",
+      "platform": "日本电视台系「FRIDAY ANIME NIGHT」/ 流媒体",
+      "official": "https://frieren-anime.jp/",
+      "accent": "#7fc4d8",
+      "accent2": "#1d2f3d",
+      "summary": "精灵魔法使芙莉莲与勇者辛美尔一行讨伐魔王后返回王都。半个世纪后同伴相继老去离世，她带着对人类情感与时间流逝的困惑，与菲伦、休塔尔克重新踏上旅途，沿途收集魔法并接触各地的人与魔族。",
+      "tags": [
+        "奇幻",
+        "精灵",
+        "公路",
+        "时间",
+        "MADHOUSE"
+      ],
+      "note": ""
+    },
+    {
+      "id": "jujutsu-kaisen",
+      "cn": "咒术回战",
+      "sub": "Jujutsu Kaisen",
+      "jp": "呪術廻戦",
+      "en": "JUJUTSU KAISEN",
+      "medium": "anime",
+      "kind": "TV 动画",
+      "year": "2020",
+      "date": "2020-10-03（MBS/TBS 系 10 月 2 日 25:25 档首播）",
+      "studio": "MAPPA",
+      "director": "朴性厚（第 1 期）/ 御所园翔太（第 2、3 期）",
+      "platform": "MBS / TBS 系 28 局「Super Animeism」/ 流媒体",
+      "official": "https://jujutsukaisen.jp/",
+      "accent": "#6d5bd0",
+      "accent2": "#c62f4b",
+      "summary": "高中生虎杖悠仁为救同学吞下特级咒物「两面宿傩之指」，自此与咒灵之王共用身体。在五条悟引导下他进入东京都立咒术高等专门学校，与伏黑惠、钉崎野蔷薇一同执行拔除诅咒的任务，并逐步卷入咒术界的冲突。",
+      "tags": [
+        "咒术",
+        "战斗",
+        "校园",
+        "MAPPA"
+      ],
+      "note": ""
+    },
+    {
+      "id": "sekiro",
+      "cn": "只狼：影逝二度",
+      "sub": "Sekiro: Shadows Die Twice",
+      "jp": "隻狼 SEKIRO: SHADOWS DIE TWICE",
+      "en": "SEKIRO: SHADOWS DIE TWICE",
+      "medium": "game",
+      "kind": "动作冒险",
+      "year": "2019",
+      "date": "2019-03-22",
+      "studio": "FromSoftware",
+      "director": "宫崎英高 / 滨谷和宏",
+      "platform": "PS4 / Xbox One / PC",
+      "official": "https://www.sekiro.jp/",
+      "accent": "#d9822b",
+      "accent2": "#2a1f18",
+      "summary": "战国末期的苇名国，独臂忍者「狼」受命守护拥有龙胤之力的年轻御子。御子被掳走后，狼以忍杀、架招与忍具对抗苇名一族的武士与异形敌人，在反复死斗中夺回御子并斩断不死之力。",
+      "tags": [
+        "忍者",
+        "战国",
+        "拼刀",
+        "FromSoftware"
+      ],
+      "note": ""
+    },
+    {
+      "id": "chainsaw-man",
+      "cn": "链锯人",
+      "sub": "Chainsaw Man",
+      "jp": "チェンソーマン",
+      "en": "CHAINSAW MAN",
+      "medium": "manga",
+      "kind": "少年漫画",
+      "year": "2018",
+      "date": "2018-12-03",
+      "studio": "集英社",
+      "director": "藤本树",
+      "platform": "周刊少年Jump（第一部）/ 少年Jump+（第二部）",
+      "official": "https://www.shonenjump.com/j/rensai/chainsaw.html",
+      "accent": "#e8452c",
+      "accent2": "#1a1a1a",
+      "summary": "背负巨额债务的少年电次与链锯恶魔波奇塔一起猎杀恶魔维生。遭背叛濒死后，波奇塔以心脏与他融合，使他拉动胸口拉环即可变身链锯人。电次随后被公安对魔特异课收编，与玛奇玛、早川秋、帕瓦一同执行任务。",
+      "tags": [
+        "恶魔",
+        "黑暗奇幻",
+        "藤本树",
+        "集英社"
+      ],
+      "note": ""
     }
-  ]
+  ],
+  "sources": {
+    "frieren": [
+      "https://frieren-anime.jp/staffcast",
+      "https://frieren-anime.jp/onair"
+    ],
+    "jujutsu-kaisen": [
+      "https://jujutsukaisen.jp/",
+      "https://www.wikiwand.com/zh-tw/%E5%92%92%E8%A1%93%E8%BF%B4%E6%88%B0_(%E5%8B%95%E7%95%AB)"
+    ],
+    "sekiro": [
+      "https://www.sekiro.jp/",
+      "https://www.wikiwand.com/zh/%E9%9A%BB%E7%8B%BC%EF%BC%9A%E6%9A%97%E5%BD%B1%E9%9B%99%E6%AD%BB"
+    ],
+    "chainsaw-man": [
+      "https://www.shonenjump.com/j/rensai/chainsaw.html",
+      "https://www.wikiwand.com/zh/%E9%8F%88%E9%8B%B8%E4%BA%BA"
+    ]
+  }
 }

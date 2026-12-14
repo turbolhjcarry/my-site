@@ -1,3 +1,10 @@
+/**
+ * 构建入口（零依赖）。
+ * 流程：清空 dist → 读取数据与知识库 → 合并游戏/电竞/ACG/成就 → 渲染页面（两遍）
+ *      → 生成搜索索引（元数据 + 按分区正文分片）→ sitemap/robots/feed/ICS
+ *      → 复制静态资产 → 预压缩（br/gz，按内容 hash 缓存）→ 输出统计
+ * 无笔记模式：vault 缺失或为空时照常构建，知识库相关页面显示空状态。
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -11,7 +18,7 @@ import { createRedactor, isPrivateNote } from './src/core/privacy.js';
 import { buildRelations } from './src/core/relations.js';
 import { buildGameLibrary } from './src/core/games.js';
 import { renderPage, makeUrl, ALL_SECTIONS, layerFilesForSection } from './src/site/layout.js';
-import { reloadPage, archivePage, knowledgePage, notePage, projectsPage, projectPage, aboutPage, folderPage, gamesPage, gameDetailPage, esportsPage, tutorialsPage, achievementsPage, messagesPage, accountPage, linksPage, acgPage, privatePage, updatesPage, momentsPage, authPage, adminPage, notFoundPage, graphPage, noteUrl, MAINLINE, PROJECT_FOLDERS, isProjectFolder } from './src/site/pages.js';
+import { reloadPage, archivePage, knowledgePage, notePage, projectsPage, projectPage, aboutPage, folderPage, gamesPage, gameDetailPage, esportsPage, tutorialsPage, achievementsPage, messagesPage, accountPage, linksPage, acgPage, privatePage, updatesPage, momentsPage, authPage, adminPage, notFoundPage, graphPage, noteUrl, siteMapPage, tagsPage, calendarPage, eventMonths, MAINLINE, PROJECT_FOLDERS, isProjectFolder } from './src/site/pages.js';
 
 const ROOT = import.meta.dirname;
 const DIST = path.join(ROOT, 'dist');
@@ -529,6 +536,10 @@ if (!STATIC_MODE) {
   writeFile('admin.html', adminPage(ctx), { noindex: true });
 }
 writeFile('404.html', notFoundPage(ctx), { noindex: true });
+writeFile('sitemap.html', siteMapPage(ctx));
+writeFile(path.join('tags', 'index.html'), tagsPage(ctx));
+writeFile(path.join('esports', 'calendar.html'), calendarPage(ctx));
+writeCalendarIcs();
 
 // 搜索索引拆成轻量元数据 + 按知识库分区的正文分片：首屏不下载全文。
 const shardByFolder = new Map();
@@ -708,6 +719,51 @@ function writeFile(rel, content, opts = {}) {
       .replaceAll('__SITE_URL__', SITE_URL);
   }
   fs.writeFileSync(abs, content);
+}
+
+/** 赛事日历 ICS：月份由赛事周期文案解析，属于估算值，描述里明确标注。 */
+function writeCalendarIcs() {
+  const e = ctx.esports || { titles: [], events: [] };
+  const titleByKey = new Map((e.titles || []).map((t) => [t.key, t.name]));
+  const esc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const year0 = new Date().getFullYear();
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//TURBO SPARK//Esports Calendar//CN',
+    'CALSCALE:GREGORIAN',
+    'X-WR-CALNAME:电竞赛事周期（估算）',
+  ];
+  for (const ev of e.events || []) {
+    const months = eventMonths(ev.cycle);
+    if (!months.length) continue;
+    // 跨年周期（如 12–1 月）拆成两段，避免生成非法区间。
+    const segments = months[0] <= months[months.length - 1]
+      ? [[months[0], months[months.length - 1]]]
+      : [[months[0], 12], [1, months[months.length - 1]]];
+    for (const year of [year0, year0 + 1]) {
+      for (const [from, to] of segments) {
+        const start = `${year}${pad(from)}01`;
+        const endDate = new Date(Date.UTC(year, to, 1)); // to 月的下个月 1 号（结束时间不含）
+        const end = `${endDate.getUTCFullYear()}${pad(endDate.getUTCMonth() + 1)}${pad(endDate.getUTCDate())}`;
+        const game = titleByKey.get(ev.title) || ev.title;
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:${esc(ev.en || ev.name)}-${year}-${from}-${to}@turbospark`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART;VALUE=DATE:${start}`,
+          `DTEND;VALUE=DATE:${end}`,
+          `SUMMARY:${esc(`${ev.name}（${game}）`)}`,
+          `DESCRIPTION:${esc(`周期：${ev.cycle || ''}\n赛制：${ev.format || ''}\n${ev.desc || ''}\n注意：按赛事周期估算，非官方赛程。`)}`,
+          'END:VEVENT',
+        );
+      }
+    }
+  }
+  lines.push('END:VCALENDAR');
+  writeFile(path.join('esports', 'calendar.ics'), lines.join('\r\n') + '\r\n');
 }
 
 function writeSeoFiles() {

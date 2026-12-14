@@ -1,3 +1,4 @@
+/* 登录 / 注册表单：前端校验 + 调用 /api/auth/*，成功后按 next 参数同源跳转。 */
 (function () {
   'use strict';
   const form = document.getElementById('auth-form');

@@ -1,3 +1,10 @@
+/**
+ * 账号与会话（零依赖）。
+ * - 口令：scrypt + 随机盐，异步计算不阻塞事件循环
+ * - 会话：HMAC-SHA256 签名 Cookie，不落库；sessionVersion 递增使单个账号的旧会话失效，
+ *   sessionEpoch 递增使所有账号的会话同时失效（管理员一键吊销）
+ * - 存储：data/accounts.json（gitignore），每次读写前重读磁盘以支持多进程部署
+ */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';

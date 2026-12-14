@@ -1,3 +1,4 @@
+/* 内容管线测试：slug、frontmatter、双链解析、TOC、脱敏、私密目录、关系构建、vault 扫描、游戏合并。 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

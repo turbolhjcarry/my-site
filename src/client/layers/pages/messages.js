@@ -66,6 +66,10 @@
     text.textContent = item.message || '';
     body.appendChild(meta);
     body.appendChild(text);
+    var react = document.createElement('div');
+    react.className = 'msg-reactions';
+    react.setAttribute('data-react-target', 'msg:' + (item.id || ''));
+    body.appendChild(react);
     article.appendChild(avatar);
     article.appendChild(body);
     return article;

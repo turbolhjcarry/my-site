@@ -1,3 +1,4 @@
+/* Speculation Rules 常量：模板与 CSP hash 共用同一份文本，见文件内注释。 */
 import crypto from 'node:crypto';
 
 /**
