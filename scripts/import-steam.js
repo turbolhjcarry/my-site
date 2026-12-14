@@ -131,6 +131,13 @@ console.log('末 5 款：', games.slice(-5).map((g) => `${g.name} ${g.hours}h`).
 console.log('零时长：', games.filter((g) => !g.hours).length, '款');
 
 if (dry) process.exit(0);
+// 防止 Steam 页面结构变化导致静默写入残缺库：解析过少或跳过过多时拒绝覆盖。
+let previousCount = 0;
+try { previousCount = (JSON.parse(fs.readFileSync(OUT, 'utf8')).games || []).length; } catch { /* 首次同步 */ }
+if (games.length < 20 || (previousCount && games.length < previousCount * 0.5)) {
+  console.error(`解析到 ${games.length} 款游戏（上次 ${previousCount} 款），疑似页面结构变化，已保留现有快照。`);
+  process.exit(1);
+}
 fs.writeFileSync(OUT, JSON.stringify({
   updated: now.toISOString().slice(0, 10),
   source: 'https://steamcommunity.com/id/kerwinghost/games/?tab=all',

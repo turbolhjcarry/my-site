@@ -87,7 +87,8 @@ async function fetchWikitext(wiki, page) {
 }
 
 function field(wikitext, name) {
-  const m = wikitext.match(new RegExp(`\\|${name}=([^\\n]*)`));
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = wikitext.match(new RegExp(`\\|\\s*${escaped}\\s*=\\s*([^\\n|]*)`));
   return m ? m[1].replace(/<[^>]+>/g, '').trim() : '';
 }
 
@@ -104,11 +105,12 @@ async function main() {
     try {
       const wt = await fetchWikitext(meta.wiki, id);
       if (wt) {
-        realName = field(wt, 'name') || realName;
+        const resolvedName = field(wt, 'name');
+        realName = resolvedName || realName;
         country = field(wt, 'country') || country;
         team = field(wt, 'team') || team;
         role = field(wt, 'roles') || role;
-        console.log(`[ok] ${game}/${id} -> ${realName} / ${country}`);
+        console.log(`[${resolvedName ? 'ok' : 'fallback'}] ${game}/${id} -> ${realName} / ${country}`);
       }
     } catch (err) {
       console.warn(`[fallback] ${game}/${id}: ${err.message}`);
