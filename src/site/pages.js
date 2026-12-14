@@ -1057,7 +1057,7 @@ export function esportsPage(ctx) {
 <section class="page-head esports-hero">
   <p class="eyebrow">ESPORTS / 电竞观察</p>
   <h1>电竞百科</h1>
-  <p class="page-sub">赛事体系、值得关注的战队、职业选手与赛事海报。数据整理自 Liquipedia，按项目筛选浏览。</p>
+  <p class="page-sub">赛事体系、值得关注的战队、职业选手与赛事海报。选手队伍按 2026 年 12 月可查证的公开资料标注，按项目筛选浏览。</p>
   <div class="game-hero-stats">
     <span><b>${e.titles.length}</b> 个项目</span>
     <span><b>${e.events.length}</b> 项赛事</span>

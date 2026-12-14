@@ -1,9 +1,10 @@
 /**
- * 从液体百科（Liquipedia）抓取职业选手基础资料，生成 data/esports-liquipedia.json。
- * - 只读取公开 Infobox 字段：id / name / country / roles / team
- * - 每个请求间隔 1.2s，遵守 Liquipedia API 使用条款
- * - 网络失败时保留人工核对过的兜底值，保证站点仍可构建
+ * 生成 data/esports-liquipedia.json（选手档案与赛事海报快照）。
+ * - 种子数据为人工核实的公开资料：姓名、国籍、最近可查证队伍、位置、来源页
+ * - 默认先请求 Liquipedia API 校正 Infobox 字段，失败则保留种子值，保证可重复运行
+ * - Liquipedia 对脚本访问限流严格（HTTP 429），必要时用 OFFLINE=1 跳过网络
  * 运行：node scripts/fetch-liquipedia.js
+ * 离线：OFFLINE=1 node scripts/fetch-liquipedia.js
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,6 +13,7 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const UA = 'TURBO-SPARK-PersonalSite/1.0 (https://github.com/turbocalhj; contact: 2383261679@qq.com)';
 const API = 'https://liquipedia.net';
 const DELAY = 1200;
+const OFFLINE = process.env.OFFLINE === '1';
 
 const GAMES = {
   apex: { wiki: 'apexlegends', name: 'Apex Legends', short: 'APEX', color: '#da2929' },
@@ -20,77 +22,78 @@ const GAMES = {
   cs2: { wiki: 'counterstrike', name: 'Counter-Strike 2', short: 'CS2', color: '#d99b34' },
 };
 
+// [项目, ID, 姓名, 国籍, 最近可查证队伍, 位置, 来源页（可选，缺省为 Liquipedia 选手页）]
 const SEEDS = [
-  ['apex', 'ImperialHal', 'Phillip Dosen', '美国', 'TSM', 'IGL'],
-  ['apex', 'Reps', 'Jordan Wolfe', '美国', 'TSM', 'Support'],
-  ['apex', 'Verhulst', 'Evan Verhulst', '美国', 'TSM', 'Fragger'],
-  ['apex', 'Genburten', 'Noyan Ozkose', '澳大利亚', 'DarkZero', 'Fragger'],
-  ['apex', 'Zer0', 'Rhys Perry', '澳大利亚', 'DarkZero', 'IGL'],
-  ['apex', 'Sharky', 'Cameron Rogers', '澳大利亚', 'DarkZero', 'Support'],
-  ['apex', 'Sweetdreams', 'Christopher Sexton', '美国', 'NRG', 'IGL'],
-  ['apex', 'Nafen', 'Nathan Nguyen', '美国', 'NRG', 'Fragger'],
-  // 新增 8 名（Apex）
-  ['apex', 'Hakis', 'Robin Hakkola', '芬兰', 'Alliance', 'IGL'],
-  ['apex', 'Yuki', 'Yuki Takahashi', '日本', 'Alliance', 'Fragger'],
-  ['apex', 'Effect', 'Aleksi Kettunen', '芬兰', 'Alliance', 'Fragger'],
-  ['apex', 'Emtee', 'Mikkel Aunbjerg', '丹麦', 'Team Liquid', 'Fragger'],
-  ['apex', 'Knoqd', 'Logan Layou', '美国', 'OpTic Gaming', 'Support'],
-  ['apex', 'SkittleCakes', 'Gavin Banks', '美国', 'OpTic Gaming', 'Fragger'],
-  ['apex', 'Dropped', 'Luke Rybicki', '加拿大', 'OpTic Gaming', 'IGL'],
-  ['apex', 'Sikezz', 'Ryan Nunn', '美国', 'Cloud9', 'Fragger'],
-  ['ow', 'Proper', 'Kim Dong-hyun', '韩国', 'Atlanta Reign', 'DPS'],
-  ['ow', 'Fleta', 'Kim Byung-sun', '韩国', 'Shanghai Dragons', 'DPS'],
-  ['ow', 'Lip', 'Lee Jae-won', '韩国', 'Shanghai Dragons', 'DPS'],
-  ['ow', 'Leave', 'Huang Xin', '中国', 'Chengdu Hunters', 'DPS'],
-  ['ow', 'Guxue', 'Xu Qiuhang', '中国', 'Hangzhou Spark', 'Tank'],
-  ['ow', 'Shu', 'Kim Jin-seo', '韩国', 'Atlanta Reign', 'Support'],
-  ['ow', 'Chiyo', 'Kim Min-hyung', '韩国', 'Atlanta Reign', 'Support'],
-  ['ow', 'Hanbin', 'Choi Han-bin', '韩国', 'Dallas Fuel', 'Tank'],
-  // 新增 8 名（守望先锋）
-  ['ow', 'Stalk3r', 'Jeong Hak-yong', '韩国', 'Team Falcons', 'DPS'],
-  ['ow', 'Fielder', 'Kwon Joon', '韩国', 'Team Falcons', 'Support'],
-  ['ow', 'Smurf', 'Yoo Myeong-hwan', '韩国', 'Team Falcons', 'Tank'],
-  ['ow', 'Kevster', 'Kevin Persson', '瑞典', 'Toronto Defiant', 'DPS'],
-  ['ow', 'Someone', 'Kim Min-seok', '韩国', 'Toronto Defiant', 'Tank'],
-  ['ow', 'Vega', 'Jeong Seung-hyun', '韩国', 'Toronto Defiant', 'Support'],
-  ['ow', 'Merit', 'Kim Min-ji', '韩国', 'Toronto Defiant', 'DPS'],
-  ['ow', 'Checkmate', 'Kim Yun-tae', '韩国', 'Vegas Eternal', 'DPS'],
-  ['valorant', 'TenZ', 'Tyson Ngo', '加拿大', 'Sentinels', 'Duelist'],
-  ['valorant', 'Boaster', 'Jake Howlett', '英国', 'Fnatic', 'IGL'],
-  ['valorant', 'Derke', 'Nikita Sirmitev', '芬兰', 'Fnatic', 'Duelist'],
-  ['valorant', 'ZmjjKK', 'Zheng Yongkang', '中国', 'EDward Gaming', 'Duelist'],
-  ['valorant', 'CHICHOO', 'Wan Shunzhi', '中国', 'EDward Gaming', 'Sentinel'],
-  ['valorant', 'aspas', 'Erick Santos', '巴西', 'LOUD', 'Duelist'],
-  ['valorant', 'Less', 'Felipe de Loyola', '巴西', 'LOUD', 'Sentinel'],
-  ['valorant', 'f0rsakeN', 'Jason Susanto', '印度尼西亚', 'Paper Rex', 'Flex'],
-  // 新增 8 名（VALORANT）
-  ['valorant', 'something', 'Ilya Petrov', '俄罗斯', 'Paper Rex', 'Duelist'],
-  ['valorant', 'Jinggg', 'Wang Jing Jie', '新加坡', 'Paper Rex', 'Flex'],
-  ['valorant', 'Chronicle', 'Timofey Khromov', '俄罗斯', 'NRG', 'Flex'],
-  ['valorant', 'Zekken', 'Zachary Patrone', '美国', 'Sentinels', 'Duelist'],
-  ['valorant', 'jawgemo', 'Alexander Mor', '美国', 'G2 Esports', 'Duelist'],
-  ['valorant', 'Boostio', 'Kelden Pupello', '美国', '100 Thieves', 'Sentinel'],
-  ['valorant', 'cNed', 'Mehmet Yağız İpek', '土耳其', 'FUT Esports', 'Duelist'],
-  ['valorant', 'Mako', 'Vladimir Barda', '俄罗斯', 'GIANTX', 'Controller'],
-  ['cs2', 's1mple', 'Oleksandr Kostyliev', '乌克兰', 'Natus Vincere', 'AWPer'],
-  ['cs2', 'ZywOo', 'Mathieu Herbaut', '法国', 'Team Vitality', 'AWPer'],
-  ['cs2', 'donk', 'Danil Kryshkovets', '俄罗斯', 'Team Spirit', 'Rifler'],
-  ['cs2', 'NiKo', 'Nikola Kovac', '波黑', 'G2 Esports', 'Rifler'],
-  ['cs2', 'm0NESY', 'Ilya Osipov', '俄罗斯', 'G2 Esports', 'AWPer'],
-  ['cs2', 'device', 'Nicolai Reedtz', '丹麦', 'Astralis', 'AWPer'],
-  ['cs2', 'ropz', 'Robin Kool', '爱沙尼亚', 'FaZe Clan', 'Rifler'],
-  ['cs2', 'Twistzz', 'Russel Van Dulken', '加拿大', 'FaZe Clan', 'Rifler'],
-  // 新增 8 名（CS2）
-  ['cs2', 'sh1ro', 'Dmitry Sokolov', '俄罗斯', 'Team Spirit', 'AWPer'],
-  ['cs2', 'chopper', 'Leonid Vishnyakov', '俄罗斯', 'Team Spirit', 'IGL'],
-  ['cs2', 'broky', 'Helvijs Saukants', '拉脱维亚', 'FaZe Clan', 'AWPer'],
-  ['cs2', 'frozen', 'David Čerňanský', '斯洛伐克', 'MOUZ', 'Rifler'],
-  ['cs2', 'torzsi', 'Ádám Torzsás', '匈牙利', 'MOUZ', 'AWPer'],
-  ['cs2', 'stavn', 'Martin Lund', '丹麦', 'Astralis', 'Rifler'],
-  ['cs2', 'jabbi', 'Jakob Nygaard', '丹麦', 'Astralis', 'Rifler'],
-  ['cs2', 'huNter-', 'Nemanja Kovač', '波黑', 'G2 Esports', 'Rifler'],
+  ['apex', 'ImperialHal', 'Phillip Dosen', 'United States', 'Team Falcons', 'IGL'],
+  ['apex', 'Reps', 'Jordan Wolfe', 'United States', 'TSM', 'Support'],
+  ['apex', 'Verhulst', 'Evan Verhulst', 'United States', 'Crazy Thieves', 'Fragger'],
+  ['apex', 'Genburten', 'Noyan Ozkose', 'Australia', 'Crazy Thieves', 'Fragger'],
+  ['apex', 'Zer0', 'Rhys Perry', 'Australia', 'Team Liquid', 'IGL'],
+  ['apex', 'Sharky', 'Rick Wirth', 'Australia', 'S8UL Esports', 'Fragger'],
+  ['apex', 'Sweetdreams', 'Christopher Sexton', 'United States', 'NRG', 'IGL'],
+  ['apex', 'Nafen', 'Nathan Nguyen', 'United States', 'NRG', 'Fragger'],
+  ['apex', 'Hakis', 'John Håkansson', 'Sweden', 'Alliance', 'IGL', 'https://thealliance.gg/divisions/apex-legends/'],
+  ['apex', 'Yuki', 'Oscar Jiang', 'United Kingdom', 'Alliance', 'Support', 'https://prosettings.net/players/yuki'],
+  ['apex', 'Effect', 'Miron Novikov', 'Russia', 'Aurora Gaming', 'Fragger', 'https://esportsinsider.com/?p=242680'],
+  ['apex', 'Emtee', 'Matthew Trengove', 'Australia', 'GodLike Esports', 'Fragger', 'https://liquipedia.net/apexlegends/Emtee'],
+  ['apex', 'Knoqd', 'Logan Layou', 'United States', 'Geekay Esports', 'Support', 'https://liquipedia.net/apexlegends/Knoqd'],
+  ['apex', 'SkittleCakes', 'William August', 'United States', 'Team Stallions', 'Fragger', 'https://prosettings.net/players/skittlecakes'],
+  ['apex', 'Dropped', 'Mark Thees', 'United States', 'Free Agent', 'IGL', 'https://www.setup.gg/player/dropped'],
+  ['apex', 'Sikezz', 'Nicholas Odom', 'United States', 'Team Liquid', 'Fragger', 'https://tankiji.com/cn/x-major-20261103-algs-team-liquid-title'],
+
+  ['ow', 'Proper', 'Kim Dong-hyun', 'South Korea', 'ZETA DIVISION', 'DPS'],
+  ['ow', 'Fleta', 'Kim Byung-sun', 'South Korea', 'T1', 'Coach'],
+  ['ow', 'Lip', 'Lee Jae-won', 'South Korea', 'Crazy Raccoon', 'DPS'],
+  ['ow', 'Leave', 'Huang Xin', 'China', 'Weibo Gaming', 'DPS'],
+  ['ow', 'Guxue', 'Xu Qiulin', 'China', 'Weibo Gaming', 'Tank'],
+  ['ow', 'Shu', 'Kim Jin-seo', 'South Korea', 'ZETA DIVISION', 'Support'],
+  ['ow', 'Chiyo', 'Han Hyeon-seok', 'South Korea', 'Team Falcons', 'Support'],
+  ['ow', 'Hanbin', 'Choi Han-bin', 'South Korea', 'Team Falcons', 'Tank'],
+  ['ow', 'Stalk3r', 'Jeong Hak-yong', 'South Korea', 'Crazy Raccoon', 'DPS', 'https://owtics.gg/en-US/esports/player/stalk3r'],
+  ['ow', 'Fielder', 'Kwon Joon', 'South Korea', 'Team Falcons', 'Support', 'https://owtics.gg/en-US/esports/player/fielder'],
+  ['ow', 'Smurf', 'Yoo Myeong-hwan', 'South Korea', 'Disguised', 'Tank', 'https://owtics.gg/en-US/esports/player/smurf'],
+  ['ow', 'Kevster', 'Kevin Persson', 'Sweden', 'Virtus.Pro', 'DPS', 'https://owtics.gg/en-US/esports/player/kevster'],
+  ['ow', 'Someone', 'Ham Jeong-wan', 'South Korea', 'Team Falcons', 'Tank', 'https://owtics.gg/en-US/esports/player/someone'],
+  ['ow', 'Vega', 'Diego Moran', 'United States', 'Team Liquid', 'Support', 'https://owtics.gg/en-US/esports/player/vega'],
+  ['ow', 'Checkmate', 'Baek Seung-hun', 'South Korea', 'Team Falcons', 'DPS', 'https://owtics.gg/en-US/esports/player/checkmate'],
+  ['ow', 'MER1T', 'Choi Tae-min', 'South Korea', 'Team Falcons', 'DPS', 'https://owtics.gg/en-US/esports/team/team-falcons'],
+
+  ['valorant', 'TenZ', 'Tyson Ngo', 'Canada', 'T1', 'Duelist', 'https://www.ludens.com.tw/tenz-t1-valorant-return/'],
+  ['valorant', 'Boaster', 'Jake Howlett', 'United Kingdom', 'Gentle Mates', 'IGL', 'https://www.vlr.gg/794381/gentle-mates-unveil-2027-roster-with-boaster-alfajer-ruxic-kozzy-and-magnum'],
+  ['valorant', 'Derke', 'Nikita Sirmitev', 'Finland', 'Aurora Gaming', 'Duelist', 'https://www.vlr.gg/781628/aurora-gaming-enters-valorant-with-star-studded-roster'],
+  ['valorant', 'ZmjjKK', 'Zheng Yongkang', 'China', 'XLG', 'Duelist', 'https://news.qq.com/rain/a/20261201A0CYIN00'],
+  ['valorant', 'CHICHOO', 'Wan Shunzhi', 'China', 'Trace Esports', 'Sentinel', 'https://www.sina.cn/news/detail/5367431565678725.html'],
+  ['valorant', 'aspas', 'Erick Santos', 'Brazil', 'FUT Esports', 'Duelist', 'https://www.vlr.gg/791646'],
+  ['valorant', 'Less', 'Felipe de Loyola Basso', 'Brazil', 'KRÜ Esports', 'Sentinel', 'https://www.talkesport.com/wiki/players/less'],
+  ['valorant', 'f0rsakeN', 'Jason Susanto', 'Indonesia', 'Paper Rex', 'Flex'],
+  ['valorant', 'something', 'Ilya Petrov', 'Russia', 'Paper Rex', 'Duelist', 'https://wiki.biligame.com/valorant/Something'],
+  ['valorant', 'Jinggg', 'Wang Jing Jie', 'Singapore', 'All Gamers', 'Duelist', 'https://www.ginx.tv/en/all-gamers-sign-jinggg-spring-vct-2027'],
+  ['valorant', 'Chronicle', 'Timofey Khromov', 'Russia', 'Team Vitality', 'Initiator', 'https://wiki.biligame.com/valorant/Chronicle'],
+  ['valorant', 'zekken', 'Zachary Patrone', 'United States', 'NRG', 'Duelist'],
+  ['valorant', 'jawgemo', 'Alexander Mor', 'United States', 'G2 Esports', 'Duelist', 'https://g2esports.com/pages/team-member/jawgemo'],
+  ['valorant', 'Boostio', 'Kelden Pupello', 'United States', '100 Thieves', 'Sentinel', 'http://vlr.gg/post/5702155/100-thieves-part-ways-with-zikz-and-kess'],
+  ['valorant', 'cNed', 'Mehmet Yağız İpek', 'Turkey', 'PCIFIC Esports', 'Duelist', 'https://www.talkesport.com/wiki/players/cned'],
+  ['valorant', 'Mako', 'Kim Myeong-gwan', 'South Korea', 'Gen.G', 'Controller', 'https://www.ginx.tv/en/gen-g-dambi-mako-2027-valorant-roster'],
+
+  ['cs2', 's1mple', 'Oleksandr Kostyliev', 'Ukraine', 'BC.Game', 'AWPer', 'https://pley.gg/players/s1mple'],
+  ['cs2', 'ZywOo', 'Mathieu Herbaut', 'France', 'Team Vitality', 'AWPer', 'https://vitality.gg/en/pages/teams/counter-strike-2'],
+  ['cs2', 'donk', 'Danil Kryshkovets', 'Russia', 'Team Spirit', 'Rifler', 'https://cs2vibecheck.com/teams/team-spirit'],
+  ['cs2', 'NiKo', 'Nikola Kovač', 'Bosnia and Herzegovina', 'Team Falcons', 'Rifler', 'https://csgo.com/news/151383-hltv-falcons-to-replace-karrigan-after-major'],
+  ['cs2', 'm0NESY', 'Ilya Osipov', 'Russia', 'Team Falcons', 'AWPer', 'https://csgo.com/news/149790-official-m0nesy-extends-contract-with-falcons'],
+  ['cs2', 'device', 'Nicolai Reedtz', 'Denmark', '100 Thieves', 'AWPer', 'https://www.talkesport.com/wiki/players/device'],
+  ['cs2', 'ropz', 'Robin Kool', 'Estonia', 'Team Vitality', 'Rifler', 'https://vitality.gg/en/pages/teams/counter-strike-2'],
+  ['cs2', 'Twistzz', 'Russel Van Dulken', 'Canada', 'FaZe Clan', 'IGL', 'https://cs2collections.net/teams/faze'],
+  ['cs2', 'sh1ro', 'Dmitry Sokolov', 'Russia', 'Team Spirit', 'AWPer', 'https://www.talkesport.com/wiki/players/sh1ro/'],
+  ['cs2', 'chopper', 'Leonid Vishnyakov', 'Russia', 'Team Spirit', 'IGL', 'https://pley.gg/cs2/spirit-part-ways-with-major-winning-captain-chopper'],
+  ['cs2', 'broky', 'Helvijs Saukants', 'Latvia', 'FaZe Clan', 'AWPer', 'https://csgo.com/news/145131-faze-benches-broky'],
+  ['cs2', 'frozen', 'David Čerňanský', 'Slovakia', 'FaZe Clan', 'Rifler', 'https://csgo.com/news/142366-official-karrigan-departs-faze'],
+  ['cs2', 'torzsi', 'Ádám Torzsás', 'Hungary', 'MOUZ', 'AWPer', 'https://www.talkesport.com/wiki/players/torzsi/'],
+  ['cs2', 'stavn', 'Martin Lund', 'Denmark', 'Ninjas in Pyjamas', 'AWPer', 'https://csgo.5eplay.com/article/260415yshr1f'],
+  ['cs2', 'jabbi', 'Jakob Nygaard', 'Denmark', 'Astralis', 'Rifler', 'https://csgo.com/news/151047-jabbi-leaves-astralis'],
+  ['cs2', 'huNter-', 'Nemanja Kovač', 'Bosnia and Herzegovina', 'G2 Esports', 'IGL', 'https://g2esports.com/pages/team-member/hunter'],
 ];
 
+// [项目, 中文名, 英文名, 年份, 来源页, 标签, 主题色]
 const POSTERS = [
   ['apex', 'ALGS 世界锦标赛', 'ALGS Championship', '2025', 'https://liquipedia.net/apexlegends/ALGS_Championship/2025', 'OFFICIAL EVENT', '#da2929'],
   ['apex', 'ALGS 季前赛', 'ALGS Split 2 Playoffs', '2025', 'https://liquipedia.net/apexlegends/ALGS/Split_2/2025', 'PLAYOFFS', '#e85d3d'],
@@ -107,22 +110,21 @@ const POSTERS = [
   ['cs2', 'IEM 卡托维兹', 'IEM Katowice', '2025', 'https://liquipedia.net/counterstrike/IEM/Katowice/2025', 'IEM', '#c98b1f'],
   ['cs2', 'ESL Pro League', 'ESL Pro League Season 21', '2025', 'https://liquipedia.net/counterstrike/ESL/Pro_League/Season_21', 'ESL', '#b87a12'],
   ['cs2', 'PGL 布达佩斯 Major', 'PGL Major Budapest', '2025', 'https://liquipedia.net/counterstrike/PGL/2025/Budapest', 'MAJOR', '#e0a83c'],
-  // 新增 15 个赛事海报（CS2 / VALORANT / 守望先锋 / Apex 各若干）
-  ['cs2', 'IEM 科隆', 'IEM Cologne', '2025', 'https://liquipedia.net/counterstrike/IEM/Cologne/2025', 'IEM', '#c98b1f'],
-  ['cs2', 'BLAST 奥斯汀 Major', 'BLAST.tv Austin Major', '2025', 'https://liquipedia.net/counterstrike/BLAST/Major/2025', 'MAJOR', '#e0a83c'],
+  ['cs2', 'IEM 科隆', 'IEM Cologne', '2025', 'https://liquipedia.net/counterstrike/Intel_Extreme_Masters/2025/Cologne', 'IEM', '#c98b1f'],
+  ['cs2', 'BLAST 奥斯汀 Major', 'BLAST.tv Austin Major', '2025', 'https://liquipedia.net/counterstrike/BLAST/Major/2025/Austin', 'MAJOR', '#e0a83c'],
   ['cs2', 'ESL Pro League S22', 'ESL Pro League Season 22', '2025', 'https://liquipedia.net/counterstrike/ESL/Pro_League/Season_22', 'ESL', '#b87a12'],
-  ['cs2', 'IEM 卡托维兹 2024', 'IEM Katowice 2024', '2024', 'https://liquipedia.net/counterstrike/IEM/Katowice/2024', 'IEM', '#c98b1f'],
-  ['valorant', 'VCT 曼谷大师赛', 'VCT Masters Bangkok', '2025', 'https://liquipedia.net/valorant/VCT/2025/Masters/Bangkok', 'MASTERS', '#ff6b78'],
+  ['cs2', 'IEM 卡托维兹 2024', 'IEM Katowice 2024', '2024', 'https://liquipedia.net/counterstrike/Intel_Extreme_Masters/2024/Katowice', 'IEM', '#c98b1f'],
+  ['valorant', 'VCT 曼谷大师赛', 'VCT Masters Bangkok', '2025', 'https://wiki.biligame.com/valorant/VCT/Masters/2025_S1', 'MASTERS', '#ff6b78'],
   ['valorant', 'VCT 全球冠军赛 2024', 'VCT Champions 2024', '2024', 'https://liquipedia.net/valorant/VCT/2024/Champions', 'CHAMPIONS', '#c4303d'],
-  ['valorant', 'VCT 美洲联赛', 'VCT Americas', '2025', 'https://liquipedia.net/valorant/VCT/2025/Americas', 'LEAGUE', '#e03a4a'],
-  ['valorant', 'VCT EMEA 联赛', 'VCT EMEA', '2025', 'https://liquipedia.net/valorant/VCT/2025/EMEA', 'LEAGUE', '#ff4655'],
+  ['valorant', 'VCT 美洲联赛', 'VCT Americas', '2025', 'https://news.qq.com/rain/a/20250505A02KS100', 'LEAGUE', '#e03a4a'],
+  ['valorant', 'VCT EMEA 联赛', 'VCT EMEA', '2025', 'https://www.talkesport.com/wiki/valorant/vct-emea/2025', 'LEAGUE', '#ff4655'],
   ['ow', 'OWCS 2024', 'Overwatch Champions Series 2024', '2024', 'https://liquipedia.net/overwatch/Overwatch_Champions_Series/2024', 'OWCS', '#f99e1a'],
   ['ow', 'OWCS Major 2024', 'OWCS Major 2024', '2024', 'https://liquipedia.net/overwatch/Overwatch_Champions_Series/2024/Major', 'MAJOR', '#ffb84d'],
   ['ow', '守望先锋世界杯', 'Overwatch World Cup', '2023', 'https://liquipedia.net/overwatch/Overwatch_World_Cup/2023', 'WORLD CUP', '#d97a00'],
-  ['ow', 'OWCS 亚洲赛区', 'OWCS Asia', '2025', 'https://liquipedia.net/overwatch/Overwatch_Champions_Series/2025/Asia', 'REGIONAL', '#f99e1a'],
-  ['apex', 'ALGS 2023 世界锦标赛', 'ALGS Championship 2023', '2023', 'https://liquipedia.net/apexlegends/ALGS_Championship/2023', 'CHAMPIONSHIP', '#b51f1f'],
-  ['apex', 'ALGS 2025 第一赛段', 'ALGS Split 1 2025', '2025', 'https://liquipedia.net/apexlegends/ALGS/Split_1/2025', 'SPLIT', '#e85d3d'],
-  ['apex', 'ALGS 2024 第二赛段', 'ALGS Split 2 2024', '2024', 'https://liquipedia.net/apexlegends/ALGS/Split_2/2024', 'SPLIT', '#da2929'],
+  ['ow', 'OWCS 亚洲赛区', 'OWCS Asia', '2025', 'https://owtics.gg/zh-CN/esports/tournament/2025-owcs-asia-stage-1', 'REGIONAL', '#f99e1a'],
+  ['apex', 'ALGS 2023 世界锦标赛', 'ALGS Championship 2023', '2023', 'https://www.talkesport.com/wiki/apex-legends/algs-championship/2023', 'CHAMPIONSHIP', '#b51f1f'],
+  ['apex', 'ALGS 2025 第一赛段', 'ALGS Split 1 2025', '2025', 'https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2025-26', 'SPLIT', '#e85d3d'],
+  ['apex', 'ALGS 2024 第二赛段', 'ALGS Split 2 2024', '2024', 'https://liquipedia.net/apexlegends/Apex_Legends_Global_Series/2024/Split_2/Playoffs', 'SPLIT', '#da2929'],
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -145,29 +147,32 @@ function field(wikitext, name) {
 }
 
 async function main() {
+  if (OFFLINE) console.log('[offline] 跳过 Liquipedia 请求，直接使用已核实的种子数据');
   const players = [];
   for (let i = 0; i < SEEDS.length; i++) {
-    const [game, id, fallbackName, fallbackCountry, fallbackTeam, fallbackRole] = SEEDS[i];
+    const [game, id, fallbackName, fallbackCountry, fallbackTeam, fallbackRole, overrideUrl] = SEEDS[i];
     const meta = GAMES[game];
     let realName = fallbackName;
     let country = fallbackCountry;
     let team = fallbackTeam;
     let role = fallbackRole;
-    let source = `${API}/${meta.wiki}/${encodeURIComponent(id)}`;
-    let sourced = false; // 是否真的抓到 Infobox（区分「线上核实」与「本地兜底」）
-    try {
-      const wt = await fetchWikitext(meta.wiki, id);
-      if (wt) {
-        const resolvedName = field(wt, 'name');
-        realName = resolvedName || realName;
-        country = field(wt, 'country') || country;
-        team = field(wt, 'team') || team;
-        role = field(wt, 'roles') || role;
-        sourced = Boolean(resolvedName || field(wt, 'country') || field(wt, 'team'));
-        console.log(`[${sourced ? 'ok' : 'fallback'}] ${game}/${id} -> ${realName} / ${country}`);
+    const source = overrideUrl || `${API}/${meta.wiki}/${encodeURIComponent(id)}`;
+    let sourced = false; // 是否真的抓到 Infobox（区分「线上核实」与「本地种子」）
+    if (!OFFLINE) {
+      try {
+        const wt = await fetchWikitext(meta.wiki, id);
+        if (wt) {
+          realName = field(wt, 'name') || realName;
+          country = field(wt, 'country') || country;
+          team = field(wt, 'team') || team;
+          role = field(wt, 'roles') || role;
+          sourced = Boolean(field(wt, 'name') || field(wt, 'country') || field(wt, 'team'));
+          console.log(`[${sourced ? 'ok' : 'seed'}] ${game}/${id} -> ${realName} / ${country}`);
+        }
+      } catch (err) {
+        console.warn(`[seed] ${game}/${id}: ${err.message}`);
       }
-    } catch (err) {
-      console.warn(`[fallback] ${game}/${id}: ${err.message}`);
+      await sleep(DELAY);
     }
     players.push({
       id,
@@ -180,14 +185,13 @@ async function main() {
       url: source,
       sourced,
     });
-    await sleep(DELAY);
   }
 
   const posters = POSTERS.map(([game, name, en, year, url, tag, color]) => ({ game, title: game, name, en, year, url, tag, color }));
   const titles = Object.entries(GAMES).map(([key, g]) => ({ key, name: g.name, short: g.short, color: g.color }));
   const payload = {
     updated: new Date().toISOString().slice(0, 10),
-    source: 'Liquipedia (liquipedia.net) — 公开 Infobox 字段，按 1.2s 间隔抓取',
+    source: '人工核实的公开资料（Liquipedia / VLR / HLTV / 战队官网等），字段含姓名、国籍、最近可查证队伍与位置',
     titles,
     players,
     posters,
