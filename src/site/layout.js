@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { escapeHtml } from '../core/markdown.js';
+import { SPECULATION_SCRIPT } from './speculation.js';
 
 // 增量层：src/client/layers 下按 base / effects / modules / pages / account 分类，递归自动挂载
 const LAYER_DIR = path.join(import.meta.dirname, '..', 'client', 'layers');
@@ -198,7 +199,7 @@ export function renderPage({ ctx, title, desc, section, content, sidebar, toc, b
         .join('')}</nav></aside>`
     : '';
   const vaultNotice = ctx.vaultMode && ctx.vaultMode !== 'ready'
-    ? `<div class="vault-notice" role="status"><strong>无笔记模式</strong>：${ctx.vaultMode === 'missing' ? '未找到知识库目录' : '知识库目录中没有笔记'}，知识库、图谱与学习路线为空。设置 <code>SITE_VAULT</code> 或修改 <code>data/profile.json</code> 的 <code>vault</code> 后重新构建即可加载内容。</div>`
+    ? `<div class="vault-notice" role="status"><strong>无笔记模式</strong>：${ctx.vaultMode === 'missing' ? '未找到知识库目录' : '知识库目录中没有笔记'}，知识库、图谱与学习路线为空。设置环境变量 <code>SITE_VAULT</code>，或在 <code>data/privacy.local.json</code> 中填写 <code>vault</code> 后重新构建即可加载内容。</div>`
     : '';
 
   return `<!doctype html>
@@ -259,13 +260,10 @@ ${layers && layerCss.length ? `<link rel="stylesheet" href="${url('assets', 'lay
 <link rel="preload" href="${url('assets', 'fonts', 'NotoSansSC-core.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="${url('manifest.webmanifest')}">
 ${ctx.profile.siteUrl ? `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(ctx.profile.site.title)} · 技术记录" href="${url('feed.xml')}">` : ''}
-<script type="speculationrules">
-{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"a[target=_blank]"}},{"not":{"selector_matches":"a[download]"}}]},"eagerness":"moderate"}]}
-</script>
+${SPECULATION_SCRIPT}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>try{var t=localStorage.getItem('lhj-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;}catch(e){}</script>
-<script>try{if(!sessionStorage.getItem('mm-boot')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('is-booting');}catch(e){}</script>
+<script src="${url('assets', 'boot.js')}?v=${assetVersion('src/static/boot.js')}"></script>
 </head>
 <body class="section-${section} ${bodyClass}" data-base="${url()}" data-search-index="${url('assets', 'search-index.json')}">
 <div class="site-bg" aria-hidden="true"><img src="${section === 'home' ? url('assets', 'global-bg.jpg') : url('assets', 'global-bg-blur.webp')}?v=${assetVersion(section === 'home' ? 'src/assets/global-bg.jpg' : 'src/assets/global-bg-blur.webp')}" alt="" ${section === 'home' ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>

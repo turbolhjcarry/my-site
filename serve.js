@@ -3,6 +3,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { SPECULATION_CSP_HASH } from './src/site/speculation.js';
 
 const DIST = path.join(import.meta.dirname, 'dist');
 const PORT = Number(process.env.PORT || 5173);
@@ -31,7 +32,7 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Content-Security-Policy': [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://giscus.app https://static.cloudflareinsights.com",
+    `script-src 'self' ${SPECULATION_CSP_HASH} https://giscus.app https://static.cloudflareinsights.com`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https:",
     "font-src 'self'",

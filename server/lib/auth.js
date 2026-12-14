@@ -13,7 +13,7 @@ const DATA = path.join(ROOT, 'data');
 const ACCOUNTS = path.join(DATA, 'accounts.json');
 const SECRET_FILE = path.join(DATA, 'session.secret');
 const COOKIE = 'ts_session';
-const MAX_AGE = 60 * 60 * 24 * 7;
+const MAX_AGE = 60 * 60 * 24;
 
 const SECRET = (() => {
   if (process.env.SESSION_SECRET) {
@@ -37,7 +37,7 @@ const SECRET = (() => {
 })();
 
 function load() {
-  if (!fs.existsSync(ACCOUNTS)) return { users: [] };
+  if (!fs.existsSync(ACCOUNTS)) return { users: [], sessionEpoch: 1 };
   let data;
   try {
     data = JSON.parse(fs.readFileSync(ACCOUNTS, 'utf8'));
@@ -45,16 +45,23 @@ function load() {
     throw new Error(`账号数据损坏，拒绝启动：${ACCOUNTS}（${err.message}）。请从备份恢复，或删除后重新注册管理员。`);
   }
   if (!data || !Array.isArray(data.users)) throw new Error(`账号数据结构无效，拒绝启动：${ACCOUNTS}`);
+  if (!Number.isInteger(data.sessionEpoch) || data.sessionEpoch < 1) data.sessionEpoch = 1;
   return data;
 }
 
-const db = load();
+// 多进程/多实例部署时，各进程不再持有独立快照：每次写操作前重读磁盘。
+let db = load();
 
 function save() {
   fs.mkdirSync(DATA, { recursive: true });
-  const tmp = `${ACCOUNTS}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
+  const tmp = `${ACCOUNTS}.tmp.${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(db, null, 2), { mode: 0o600 });
   fs.renameSync(tmp, ACCOUNTS);
+}
+
+function refresh() {
+  if (!fs.existsSync(ACCOUNTS)) return;
+  db = load();
 }
 
 /** 异步 scrypt：登录/注册不再阻塞事件循环。 */
@@ -77,14 +84,17 @@ function publicUser(user) {
 }
 
 export function findUser(email) {
+  refresh();
   return db.users.find((u) => u.email === String(email).toLowerCase());
 }
 
 export function countUsers() {
+  refresh();
   return db.users.length;
 }
 
 export async function createUser({ email, password, name, role = 'user', avatar = '/assets/avatar/default.svg', bio = '' }) {
+  refresh();
   const normalized = String(email || '').trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normalized)) throw new Error('邮箱格式不正确');
   const passwordText = String(password || '');
@@ -92,8 +102,9 @@ export async function createUser({ email, password, name, role = 'user', avatar 
   if (findUser(normalized)) throw new Error('该邮箱已注册');
   const salt = crypto.randomBytes(16).toString('hex');
   const passwordHash = await hash(passwordText, salt);
-  // scrypt 是异步的，等待期间可能有同邮箱请求进入：写入前再查一次，避免并发重复注册。
-  if (findUser(normalized)) throw new Error('该邮箱已注册');
+  // scrypt 是异步的，等待期间可能有同邮箱请求进入：写入前再从磁盘重读并查一次。
+  refresh();
+  if (db.users.some((u) => u.email === normalized)) throw new Error('该邮箱已注册');
   const user = {
     id: crypto.randomUUID(),
     email: normalized,
@@ -121,6 +132,7 @@ export async function verifyPassword(email, password) {
 }
 
 export async function setPassword(userId, password) {
+  refresh();
   const user = db.users.find((u) => u.id === userId);
   if (!user) throw new Error('用户不存在');
   const passwordText = String(password || '');
@@ -132,6 +144,7 @@ export async function setPassword(userId, password) {
 }
 
 export async function updateProfile(userId, { name, bio }) {
+  refresh();
   const user = db.users.find((u) => u.id === userId);
   if (!user) throw new Error('用户不存在');
   if (name !== undefined) {
@@ -144,6 +157,7 @@ export async function updateProfile(userId, { name, bio }) {
 }
 
 export async function changePassword(userId, currentPassword, nextPassword) {
+  refresh();
   const user = db.users.find((u) => u.id === userId);
   if (!user) throw new Error('用户不存在');
   const attempt = Buffer.from(await hash(String(currentPassword || ''), user.salt), 'hex');
@@ -211,8 +225,9 @@ export function parseCookies(req) {
 }
 
 export function issueSession(res, user, secure) {
+  refresh();
   const record = db.users.find((u) => u.id === user.id);
-  const token = sign({ uid: user.id, role: user.role, v: record ? record.sessionVersion : 1, exp: Date.now() + MAX_AGE * 1000 });
+  const token = sign({ uid: user.id, role: user.role, v: record ? record.sessionVersion : 1, epoch: db.sessionEpoch, exp: Date.now() + MAX_AGE * 1000 });
   const attrs = [`${COOKIE}=${token}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', `Max-Age=${MAX_AGE}`];
   if (secure) attrs.push('Secure');
   res.setHeader('Set-Cookie', attrs.join('; '));
@@ -225,8 +240,9 @@ export function clearSession(res) {
 export function currentUser(req) {
   const payload = unsign(parseCookies(req)[COOKIE]);
   if (!payload) return null;
+  refresh();
   const user = db.users.find((u) => u.id === payload.uid);
-  if (!user || user.sessionVersion !== payload.v) return null;
+  if (!user || user.sessionVersion !== payload.v || payload.epoch !== db.sessionEpoch) return null;
   return publicUser(user);
 }
 
@@ -240,6 +256,14 @@ export function requireAdmin(req) {
   const user = requireUser(req);
   if (user.role !== 'admin') { const err = new Error('需要管理员权限'); err.status = 403; throw err; }
   return user;
+}
+
+/** 递增全局会话世代号，使所有已签发 Cookie 立即失效。 */
+export function revokeAllSessions() {
+  refresh();
+  db.sessionEpoch = (db.sessionEpoch || 1) + 1;
+  save();
+  return db.sessionEpoch;
 }
 
 /* ---------- 登录/注册限流 ---------- */

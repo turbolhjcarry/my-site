@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import * as auth from './lib/auth.js';
+import { SPECULATION_CSP_HASH } from '../src/site/speculation.js';
 
 /**
  * 站点后端服务（零依赖）。
@@ -27,7 +28,7 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Content-Security-Policy': [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://giscus.app https://static.cloudflareinsights.com",
+    `script-src 'self' ${SPECULATION_CSP_HASH} https://giscus.app https://static.cloudflareinsights.com`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https:",
     "font-src 'self'",
@@ -641,6 +642,11 @@ async function handleAccountApi(req, res, url) {
         github: profile.github,
         siteUrl: profile.siteUrl || '',
       });
+    }
+
+    if (url.pathname === '/api/admin/sessions' && req.method === 'DELETE') {
+      const epoch = auth.revokeAllSessions();
+      return json(res, 200, { ok: true, epoch });
     }
 
     if (url.pathname === '/api/admin/config' && req.method === 'PUT') {
