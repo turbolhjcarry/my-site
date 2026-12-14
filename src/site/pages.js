@@ -152,7 +152,7 @@ export function buildSidebar(ctx, currentId) {
 function tutorialCard(t, i) {
   const href = escapeHtml(t.url || '#');
   const external = /^https?:\/\//.test(String(t.url || ''));
-  return `<a class="tutorial-card" href="${href}"${external ? ' target="_blank" rel="noopener"' : ''}>
+  return `<a class="tutorial-card" href="${href}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
     <span class="tutorial-cover" style="--tc:${escapeHtml(t.color || '#029eeb')}" data-cat="${escapeHtml(t.category || '')}">
       <span class="tutorial-cat">${escapeHtml(t.category || '')}</span>
       <span class="tutorial-no">${String(i + 1).padStart(2, '0')}</span>
@@ -289,7 +289,7 @@ export function reloadPage(ctx) {
       </blockquote>
       <div class="home-actions">
         <a class="btn btn-primary" href="${ctx.url('archive.html')}">打开档案库 <span aria-hidden="true">→</span></a>
-        <a class="btn btn-ghost" href="${p.github}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost" href="${p.github}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
       </div>
       <p class="home-stats">
         <span><b>${stats.notes}</b> 篇技术记录</span><i aria-hidden="true"></i>
@@ -345,7 +345,7 @@ export function reloadPage(ctx) {
       <p class="home-now-sum">${escapeHtml(latestUpdate.summary || '')}</p>
       <div class="home-now-links">
         <a href="${ctx.url('updates.html')}">更新日志 <i aria-hidden="true">→</i></a>
-        <a href="${escapeHtml(ctx.profile.github)}" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="${escapeHtml(ctx.profile.github)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         <a href="${ctx.url('feed.xml')}">RSS ↗</a>
       </div>
     </div>
@@ -416,7 +416,7 @@ export function archivePage(ctx) {
     desc: escapeHtml(pr.tagline),
     meta: pr.highlights.slice(0, 4).map((h) => `<span class="chip chip-ghost">${escapeHtml(h)}</span>`).join(''),
     links: [
-      pr.repoUrl ? `<a href="${pr.repoUrl}" target="_blank" rel="noopener">GitHub</a>` : '',
+      pr.repoUrl ? `<a href="${pr.repoUrl}" target="_blank" rel="noopener noreferrer">GitHub</a>` : '',
       pr.archiveHref ? `<a href="${pr.archiveHref}">项目档案</a>` : '',
       `<a href="${pr.pageHref}">详情 →</a>`,
     ].join(''),
@@ -448,7 +448,7 @@ export function archivePage(ctx) {
     <div class="hero-actions">
       <a class="btn btn-primary" href="${ctx.url('projects', 'index.html')}">看项目</a>
       <a class="btn" href="${ctx.url('knowledge', 'index.html')}">进知识库</a>
-      <a class="btn btn-ghost" href="${p.github}" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn btn-ghost" href="${p.github}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
     <div class="hero-stack">${stack}</div>
   </div>
@@ -533,7 +533,7 @@ export function notePage(ctx, note, rendered) {
     : `<a href="${ctx.url('knowledge', 'index.html')}">知识库</a>`;
   const meta = [];
   if (note.repo) {
-    meta.push(`<a class="meta-repo" href="${escapeHtml(note.repo)}" target="_blank" rel="noopener">仓库 ↗</a>`);
+    meta.push(`<a class="meta-repo" href="${escapeHtml(note.repo)}" target="_blank" rel="noopener noreferrer">仓库 ↗</a>`);
   }
   const chips = tagChips(note.tags, ctx, note.id);
   const aliases = note.aliases.length ? `<div class="note-aliases">别名：${note.aliases.map((a) => `<span class="chip chip-ghost">${escapeHtml(a)}</span>`).join('')}</div>` : '';
@@ -626,7 +626,7 @@ export function projectsPage(ctx) {
     desc: escapeHtml(pr.tagline),
     meta: `${pr.langBars || ''}${(pr.highlights || []).slice(0, 3).map((h) => `<span class="chip chip-ghost">${escapeHtml(h)}</span>`).join('')}`,
     links: [
-      pr.repoUrl ? `<a href="${pr.repoUrl}" target="_blank" rel="noopener">GitHub</a>` : '',
+      pr.repoUrl ? `<a href="${pr.repoUrl}" target="_blank" rel="noopener noreferrer">GitHub</a>` : '',
       pr.archiveHref ? `<a href="${pr.archiveHref}">项目档案</a>` : '',
       `<a href="${pr.pageHref}">详情 →</a>`,
     ].filter(Boolean).join(''),
@@ -684,7 +684,7 @@ ${blocks}
 export function projectPage(ctx, pr) {
   if (pr.local) return localProjectPage(ctx, pr);
   const facts = [
-    pr.repoUrl ? `<a class="btn btn-primary" href="${pr.repoUrl}" target="_blank" rel="noopener">GitHub 仓库 ↗</a>` : '',
+    pr.repoUrl ? `<a class="btn btn-primary" href="${pr.repoUrl}" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>` : '',
     pr.archiveHref ? `<a class="btn" href="${pr.archiveHref}">项目过程档案</a>` : '',
   ].join('');
   const stats = pr.repo ? `<div class="proj-stats">
@@ -811,7 +811,7 @@ export function aboutPage(ctx) {
   <div class="panel-table">
     <table><tbody>
       <tr><td>昵称</td><td>${escapeHtml(p.person.name)}</td></tr>
-      <tr><td>GitHub</td><td><a href="${p.github}" target="_blank" rel="noopener">${escapeHtml(p.person.handle)} ↗</a></td></tr>
+      <tr><td>GitHub</td><td><a href="${p.github}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.person.handle)} ↗</a></td></tr>
       <tr><td>方向</td><td>${escapeHtml(p.person.role)}</td></tr>
       <tr><td>坐标</td><td>${escapeHtml(p.person.location)}</td></tr>
       <tr><td>知识库</td><td>语言、后端、框架、数据库、DevOps、大数据与智能体工程，${ctx.stats.folders} 个分区</td></tr>
@@ -963,8 +963,8 @@ export function gameDetailPage(ctx, game) {
     ? `<section class="band"><h2 class="band-title">同类推荐</h2><div class="related-games">${related.map((g) => `<a href="${g.href}" style="--game-accent:${g.accent || '#029eeb'}"><span>${escapeHtml(g.short)}</span><b>${escapeHtml(g.name)}</b><em>${typeof g.rating === 'number' ? g.rating.toFixed(1) : `${g.hours}h`}</em></a>`).join('')}</div></section>`
     : '';
   const links = [];
-  if (game.steamLink) links.push(`<a class="btn btn-ghost" href="${escapeHtml(game.steamLink)}" target="_blank" rel="noopener">Steam 商店 ↗</a>`);
-  if (game.link && game.link !== game.steamLink) links.push(`<a class="btn btn-ghost" href="${escapeHtml(game.link)}" target="_blank" rel="noopener">官方站点 ↗</a>`);
+  if (game.steamLink) links.push(`<a class="btn btn-ghost" href="${escapeHtml(game.steamLink)}" target="_blank" rel="noopener noreferrer">Steam 商店 ↗</a>`);
+  if (game.link && game.link !== game.steamLink) links.push(`<a class="btn btn-ghost" href="${escapeHtml(game.link)}" target="_blank" rel="noopener noreferrer">官方站点 ↗</a>`);
 
   const content = `
 <section class="game-detail-hero" style="--game-accent:${accent}">
@@ -1139,7 +1139,7 @@ export function messagesPage(ctx) {
     <header class="msg-panel-head"><div><h2 id="msg-form-title">留言区</h2><p>当前为纯静态部署，提交接口未启用。</p></div></header>
     <div class="msg-static">
       <p>留言需要 Node 服务端的 <code>/api/messages</code>；纯静态托管时可以到 GitHub 仓库开 Issue。</p>
-      <a class="btn" href="${escapeHtml(ctx.profile.github)}/issues" target="_blank" rel="noopener">GitHub Issues ↗</a>
+      <a class="btn" href="${escapeHtml(ctx.profile.github)}/issues" target="_blank" rel="noopener noreferrer">GitHub Issues ↗</a>
     </div>
   </section>`
     : `<section class="msg-panel msg-form-panel" aria-labelledby="msg-form-title">
@@ -1180,7 +1180,7 @@ export function linksPage(ctx) {
 <section class="band">
   <h2 class="band-title">${escapeHtml(g.title)}</h2>
   <p class="band-sub">${escapeHtml(g.desc)}</p>
-  <div class="link-grid">${(g.links || []).map((l) => `<a class="link-card" href="${escapeHtml(l.url)}" target="_blank" rel="noopener">
+  <div class="link-grid">${(g.links || []).map((l) => `<a class="link-card" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
     <div class="link-top"><span class="link-tag">${escapeHtml(l.tag)}</span><span aria-hidden="true">↗</span></div>
     <h3>${escapeHtml(l.name)}</h3>
     <p>${escapeHtml(l.desc)}</p>
@@ -1225,7 +1225,7 @@ export function acgPage(ctx) {
       </dl>
       <div class="acg-tags">${(it.tags || []).map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>
       <div class="acg-actions">
-        <a class="btn acg-official" href="${it.official}" target="_blank" rel="noopener">官方网站 ↗</a>
+        <a class="btn acg-official" href="${it.official}" target="_blank" rel="noopener noreferrer">官方网站 ↗</a>
         <p class="acg-note">${escapeHtml(it.note || '')}</p>
       </div>
     </div>
@@ -1651,7 +1651,7 @@ export function momentsPage(ctx) {
       <span class="moment-avatar" aria-hidden="true">${escapeHtml(author.initials || 'TS')}</span>
       <span class="moment-name">${escapeHtml(author.name)}</span>
     </div>
-    <div class="moment-meta"><time>${escapeHtml(m.date)}</time><span class="moment-id">#${m.id}</span></div>
+    <div class="moment-meta"><time datetime="${escapeHtml(m.date)}">${escapeHtml(m.date)}</time><span class="moment-id">#${m.id}</span></div>
   </header>
   <p class="moment-text">${escapeHtml(m.text)}</p>
   ${images ? `<div class="moment-images">${images}</div>` : ''}

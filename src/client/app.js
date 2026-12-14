@@ -82,7 +82,17 @@
       if (clockDate) clockDate.textContent = `${String(d.getMonth() + 1).padStart(2, '0')} / ${String(d.getDate()).padStart(2, '0')}`;
     };
     tick();
-    setInterval(tick, 1000);
+    let clockTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') tick();
+    }, 1000);
+    document.addEventListener('visibilitychange', () => {
+      clearInterval(clockTimer);
+      clockTimer = null;
+      if (document.visibilityState === 'visible') {
+        tick();
+        clockTimer = setInterval(tick, 1000);
+      }
+    });
   }
 
   /* ---------- 首页音乐播放器 ---------- */
@@ -553,12 +563,18 @@
   }
 
   function hi(text, terms) {
-    let out = esc(text);
-    for (const t of terms) {
-      const re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-      out = out.replace(re, (m) => '<mark>' + m + '</mark>');
+    const src = String(text || '');
+    const valid = terms.filter(Boolean).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    if (!valid.length) return esc(src);
+    // 先在原文上找命中区间，再逐段转义，避免关键词里的 & < 等已被转成实体而匹配不到。
+    const re = new RegExp(valid.join('|'), 'gi');
+    let out = '';
+    let cursor = 0;
+    for (const m of src.matchAll(re)) {
+      out += esc(src.slice(cursor, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
+      cursor = m.index + m[0].length;
     }
-    return out;
+    return out + esc(src.slice(cursor));
   }
 
   function markSel() {
@@ -601,7 +617,7 @@
     document.addEventListener('keydown', (e) => {
       const typing = /input|textarea/i.test(document.activeElement.tagName);
       if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); open(); }
-      else if (e.key === '/' && !typing) { e.preventDefault(); open(); }
+      else if (e.key === '/' && !typing && overlay.hidden) { e.preventDefault(); open(); }
       else if (e.key === 'Escape' && !overlay.hidden) close();
       else if (e.key === 'Tab' && !overlay.hidden) {
         // 焦点在对话框内循环，不落到被遮住的页面上
@@ -637,13 +653,20 @@
           if (!e.isIntersecting) return;
           const el = e.target;
           io.unobserve(el);
-          const num = Number(el.textContent.trim().replace(/,/g, ''));
+          const finalText = el.textContent.trim();
+          const num = Number(finalText.replace(/,/g, ''));
           if (!Number.isFinite(num)) return;
+          el.setAttribute('aria-hidden', 'true');
           const t0 = performance.now();
           const step = (t) => {
             const p = Math.min((t - t0) / 900, 1);
+            if (p >= 1) {
+              el.textContent = finalText;
+              el.removeAttribute('aria-hidden');
+              return;
+            }
             el.textContent = Math.round(num * (1 - Math.pow(1 - p, 3))).toLocaleString('en');
-            if (p < 1) requestAnimationFrame(step);
+            requestAnimationFrame(step);
           };
           requestAnimationFrame(step);
         });

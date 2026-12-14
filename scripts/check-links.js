@@ -63,11 +63,11 @@ for (const f of files) {
     else {
       const decoded = rawPath.split('/').map(decodeURIComponent).join('/');
       target = path.join(DIST, decoded.replace(/^\/+/, ''));
-      if (!fs.existsSync(target) && !fs.existsSync(target + '.html')) {
+      if (!fs.existsSync(target) && !fs.existsSync(target + '.html') && !fs.existsSync(path.join(target, 'index.html'))) {
         bad.push(`${rel}: 目标缺失 ${rawPath}`);
         continue;
       }
-      if (!fs.existsSync(target)) target = target + '.html';
+      if (!fs.existsSync(target)) target = fs.existsSync(target + '.html') ? target + '.html' : path.join(target, 'index.html');
     }
     if (hash) {
       const id = decodeURIComponent(hash);

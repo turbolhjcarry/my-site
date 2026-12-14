@@ -162,7 +162,7 @@ export function renderPage({ ctx, title, desc, section, content, sidebar, toc, b
         ${children}
       </div>
     </div>`;
-  }).join('') + `<a class="nav-link nav-ext" href="${escapeHtml(ctx.profile.github)}" target="_blank" rel="noopener"><span class="nav-cn">GitHub<span class="nav-ext-arrow" aria-hidden="true">↗</span></span></a>` +
+  }).join('') + `<a class="nav-link nav-ext" href="${escapeHtml(ctx.profile.github)}" target="_blank" rel="noopener noreferrer"><span class="nav-cn">GitHub<span class="nav-ext-arrow" aria-hidden="true">↗</span></span></a>` +
   (ctx.staticMode ? '' : `<a class="nav-link nav-auth" href="${pageHref('login.html')}" data-auth-login><span class="nav-cn">登录</span></a>` +
   `<div class="nav-account" data-auth-account hidden>
     <button class="nav-account-trigger" type="button" aria-haspopup="true" aria-expanded="false">
@@ -183,7 +183,7 @@ export function renderPage({ ctx, title, desc, section, content, sidebar, toc, b
     }
     const kids = n.children.map((c) => `<a class="nav-panel-sub" href="${pageHref(c.file)}"><b>${c.label}</b><em>${c.en}</em></a>`).join('');
     return `<div class="nav-panel-group"><a class="nav-panel-k" href="${pageHref(n.file)}">${n.label} / ${n.en} ↗</a>${kids}</div>`;
-  }).join('') + `<a class="nav-panel-link" href="${escapeHtml(ctx.profile.github)}" target="_blank" rel="noopener"><span>GitHub</span><em>↗</em></a>` +
+  }).join('') + `<a class="nav-panel-link" href="${escapeHtml(ctx.profile.github)}" target="_blank" rel="noopener noreferrer"><span>GitHub</span><em>↗</em></a>` +
   (ctx.staticMode ? '' : `<a class="nav-panel-link nav-auth" href="${pageHref('login.html')}" data-auth-login><span>登录</span><em>LOGIN</em></a>` +
   `<div class="nav-panel-account" data-auth-account hidden>
     <div class="nav-panel-user"><img class="nav-account-avatar" data-auth-avatar alt="" width="28" height="28"><span data-auth-name>账号</span></div>
@@ -322,7 +322,7 @@ ${section === 'games' || section === 'esports' ? '<canvas class="hero-particles"
         <a href="${url('updates.html')}">更新公告</a>
         <a href="${url('links', 'index.html')}">友链</a>
       </nav>
-      <a class="footer-gh" href="${ctx.profile.github}" target="_blank" rel="noopener">github.com/turbocalhj ↗</a>
+      <a class="footer-gh" href="${ctx.profile.github}" target="_blank" rel="noopener noreferrer">github.com/turbocalhj ↗</a>
     </div>
   </div>
 </footer>
