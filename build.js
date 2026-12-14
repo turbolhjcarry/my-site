@@ -66,11 +66,15 @@ const acgData = readJson('data/acg.json', { items: [] });
 const achievementsData = readJson('data/achievements.json', { games: [], items: [] });
 
 function readJson(rel, fallback) {
-  try {
-    return JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-  } catch {
+  const abs = path.join(ROOT, rel);
+  if (!fs.existsSync(abs)) {
     console.warn(`! 缺少 ${rel}，使用空数据`);
     return fallback;
+  }
+  try {
+    return JSON.parse(fs.readFileSync(abs, 'utf8'));
+  } catch (err) {
+    throw new Error(`${rel} JSON 解析失败：${err.message}`);
   }
 }
 
@@ -585,6 +589,9 @@ if (fs.existsSync(layersDir)) {
   }
 }
 /** 字体源料（subset）只用于生成 core/ext，不随站点发布。 */
+for (const asset of ['src/assets/fonts/NotoSansSC-core.woff2', 'src/assets/fonts/NotoSansSC-ext.woff2', 'src/assets/fonts/noto-ext-range.txt']) {
+  if (!fs.existsSync(path.join(ROOT, asset))) throw new Error(`缺少字体资产：${asset}（请先运行子集化脚本生成）`);
+}
 const ASSET_COPY_SKIP = new Set(['NotoSansSC-subset.woff2', 'noto-ext-range.txt']);
 fs.cpSync(path.join(ROOT, 'src/assets'), path.join(DIST, 'assets'), {
   recursive: true,
@@ -774,3 +781,7 @@ async function precompress() {
 }
 
 await precompress();
+if (skipped.length) {
+  console.warn(`! dist 清理时有 ${skipped.length} 个文件被占用而跳过，可能残留旧产物：`);
+  for (const abs of skipped.slice(0, 10)) console.warn(`  ${path.relative(DIST, abs)}`);
+}
