@@ -34,15 +34,16 @@ for (const f of files) {
     if (/^(?:https?:|data:|blob:|mailto:|tel:|javascript:|\/\/|#)/i.test(raw)) continue;
     const rawPath = raw.split('#')[0].split('?')[0];
     if (!rawPath) continue;
-    const target = rawPath.startsWith('/')
-      ? path.join(DIST, rawPath.replace(/^\/+/, ''))
-      : path.join(path.dirname(f), rawPath);
+    const decoded = rawPath.split('/').map(decodeURIComponent).join('/');
+    const target = decoded.startsWith('/')
+      ? path.join(DIST, decoded.replace(/^\/+/, ''))
+      : path.join(path.dirname(f), decoded);
     if (!fs.existsSync(target)) bad.push(`${rel}: 资源缺失 ${raw}`);
   }
   for (const m of html.matchAll(/<a [^>]*href="([^"]+)"/g)) {
     const href = m[1];
     checked++;
-    if (/^(https?:|mailto:|tel:)/.test(href)) {
+    if (/^(?:https?:|mailto:|tel:|data:|blob:|javascript:|\/\/)/i.test(href)) {
       if (/[\s"<>]/.test(href)) bad.push(`${rel}: 外链含空格/尖括号 ${href}`);
       continue;
     }
