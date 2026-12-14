@@ -2,6 +2,21 @@
 
 本项目从 v1.1.0 起遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/) 与 [Keep a Changelog](https://keepachangelog.com/lang/zh-CN/1.1.0/)；正式版本在合并 main 后打 `vX.Y.Z` tag。
 
+## [Unreleased]
+
+### Added
+
+- 无 Obsidian 笔记时自动降级为无笔记模式，本地可直接搭建；页面顶部提示横幅说明如何加载完整内容。
+- CI 按知识库 `.md` 文件数量把关并运行 `npm test`，避免把空站部署上线。
+
+### Fixed
+
+- 登录 `next` 参数改为同源校验，封堵开放重定向。
+- 账号数据损坏或会话密钥过短时拒绝启动，避免首个注册者夺取管理员。
+- 首页逐字动画保留读屏文本；游戏封面去除内联 `onerror`，改用事件委托回退。
+- 双链提取统一到同一套代码屏蔽规则，图谱与正文链接一致；搜索索引补全长正文与无标题笔记。
+- 公开写接口补齐同源与 `Content-Type` 校验；Service Worker 指纹不再被时间戳污染。
+
 ## [1.5.0] - 2026-12-02
 
 ### Added

@@ -117,6 +117,57 @@ function wikiDisplay(entry) {
   return entry.raw.split('/').pop();
 }
 
+/** 屏蔽代码后提取双链目标：关系构建与正文渲染共用同一套解析规则。 */
+export function extractWikiTargets(body) {
+  const codeStore = [];
+  const afterFences = maskFences(String(body || ''), codeStore);
+  const afterInline = maskInlineCode(afterFences, codeStore);
+  const wikis = extractWikiLinks(afterInline, () => null);
+  const uncloak = (s) => s.replace(/QQ(?:INLINE|FENCE)(\d+)QQ/g, (_, i) => codeStore[+i].replace(/`/g, ''));
+  return wikis.store.map((e) => uncloak(e.raw)).filter(Boolean);
+}
+
+function prepare(body, resolve) {
+  const codeStore = [];
+  const afterFences = maskFences(body, codeStore);
+  const afterInline = maskInlineCode(afterFences, codeStore);
+  const wikis = extractWikiLinks(afterInline, resolve);
+  const uncloak = (s) => s.replace(/QQ(?:INLINE|FENCE)(\d+)QQ/g, (_, i) => codeStore[+i].replace(/`/g, ''));
+  for (const e of wikis.store) {
+    if (e.alias) e.alias = uncloak(e.alias);
+    if (e.anchor) e.anchor = uncloak(e.anchor);
+    e.raw = uncloak(e.raw);
+  }
+  const headingLines = [];
+  const maskedLines = wikis.text.split('\n');
+  maskedLines.forEach((line, idx) => {
+    const m = line.match(/^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/);
+    if (!m) return;
+    let text = stripEmphasis(m[2]);
+    text = text.replace(/QQWIKI(\d+)QQ/g, (_, i) => wikiDisplay(wikis.store[+i]));
+    text = text.replace(/QQ(?:INLINE|FENCE)(\d+)QQ/g, (_, i) => codeStore[+i].replace(/`/g, ''));
+    headingLines.push({ level: m[1].length, text, line: idx });
+  });
+  const src = wikis.text.replace(/QQ(?:INLINE|FENCE)(\d+)QQ/g, (_, i) => codeStore[+i]);
+  return { codeStore, wikis, headingLines, maskedLines, src };
+}
+
+function assignHeadingIds(headingLines) {
+  const used = new Map();
+  headingLines.forEach((meta, i) => {
+    const base = slugify(meta.text) || `h${i + 1}`;
+    const n = used.get(base) || 0;
+    used.set(base, n + 1);
+    meta.id = n === 0 ? base : `${base}-${n + 1}`;
+  });
+  return headingLines.map((m) => m.id);
+}
+
+/** 第一遍只算标题锚点，不跑 marked/highlight；结果直接交给第二遍 render 复用。 */
+export function scanHeadingIds(body, resolve) {
+  return assignHeadingIds(prepare(String(body || ''), resolve).headingLines);
+}
+
 export function createEngine({ resolve, noteUrl }) {
   const marked = new Marked(
     markedHighlight({
@@ -160,46 +211,21 @@ export function createEngine({ resolve, noteUrl }) {
   }
 
   /** 渲染笔记正文：返回 HTML、TOC 与未解析链接统计。 */
-  function render(body) {
+  function render(body, precomputedIds = null) {
     const unresolved = { count: 0, items: [], degraded: [] };
-    const codeStore = [];
-    const afterFences = maskFences(body, codeStore);
-    const afterInline = maskInlineCode(afterFences, codeStore);
-    const wikis = extractWikiLinks(afterInline, resolve);
-    // 别名/锚点里可能夹着被屏蔽的行内代码，回填后才能真正对上标题锚点
+    const { codeStore, wikis, headingLines, maskedLines, src } = prepare(body, resolve);
+    // 第一遍扫描的 id 可直接复用；没有时按现有规则计算，保证两种路径结果一致。
+    const ids = precomputedIds || assignHeadingIds(headingLines);
     const uncloak = (s) => s.replace(/QQ(?:INLINE|FENCE)(\d+)QQ/g, (_, i) => codeStore[+i].replace(/`/g, ''));
-    for (const e of wikis.store) {
-      if (e.alias) e.alias = uncloak(e.alias);
-      if (e.anchor) e.anchor = uncloak(e.anchor);
-      e.raw = uncloak(e.raw);
-    }
-
-    const headingLines = [];
-    const maskedLines = wikis.text.split('\n');
-    maskedLines.forEach((line, idx) => {
-      const m = line.match(/^ {0,3}(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/);
-      if (!m) return;
-      // 只剥成对的强调标记：create_app() 这类词内下划线要原样保留，否则与链接锚点算出的 id 对不上
-      let text = stripEmphasis(m[2]);
-      text = text.replace(/QQWIKI(\d+)QQ/g, (_, i) => wikiDisplay(wikis.store[+i]));
-      text = text.replace(/QQ(?:INLINE|FENCE)(\d+)QQ/g, (_, i) => codeStore[+i].replace(/`/g, ''));
-      headingLines.push({ level: m[1].length, text, line: idx });
-    });
-
-    const src = wikis.text.replace(/QQ(?:INLINE|FENCE)(\d+)QQ/g, (_, i) => codeStore[+i]);
 
     let html = marked.parse(src);
 
-    const used = new Map();
     const toc = [];
     let hIndex = 0;
     html = html.replace(/<h([1-6])>([\s\S]*?)<\/h\1>/g, (_, lvl, inner) => {
-      const meta = headingLines[hIndex++];
-      if (!meta) return `<h${lvl}>${inner}</h${lvl}>`;
-      const base = slugify(meta.text) || `h${hIndex}`;
-      const n = used.get(base) || 0;
-      used.set(base, n + 1);
-      const id = n === 0 ? base : `${base}-${n + 1}`;
+      const meta = headingLines[hIndex];
+      const id = ids[hIndex++];
+      if (!meta || !id) return `<h${lvl}>${inner}</h${lvl}>`;
       meta.id = id;
       if (meta.level >= 2 && meta.level <= 4) {
         toc.push({ level: meta.level, id, text: meta.text });
@@ -227,9 +253,10 @@ export function createEngine({ resolve, noteUrl }) {
         h: hd.text,
         lvl: hd.level,
         a: hd.id || '',
-        t: sectionText(maskedLines.slice(hd.line + 1, end).join('\n')).slice(0, 3000),
+        t: sectionText(maskedLines.slice(hd.line + 1, end).join('\n')),
       };
     });
+    if (!sections.length) sections.push({ h: '', lvl: 1, a: '', t: sectionText(maskedLines.join('\n')) });
 
     const wikiCount = wikis.store.length;
     html = html.replace(/QQWIKI(\d+)QQ/g, (_, i) => linkTo(wikis.store[+i], unresolved));

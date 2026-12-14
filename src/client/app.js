@@ -177,7 +177,7 @@
       audio.volume = 0.55;
       if (volume) volume.value = '55';
       setIcon(false);
-      playAudio();
+      // 不在初始化时主动播放：等用户手势解锁（preload=none 也避免无谓下载）。
 
       if (toggle) {
         toggle.addEventListener('click', () => {

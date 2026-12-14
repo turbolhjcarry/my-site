@@ -92,7 +92,10 @@ export default function KnowledgeExplorer({ groups, folders }) {
                       </button>
                     ) : ''}
                     {expanded && !query && f.notes.length > 12 ? (
-                      <a className="more" href={f.more}>进入分区页 →</a>
+                      <>
+                        <button type="button" className="more" onClick={() => toggle(openKey)}>收起 ↑</button>
+                        <a className="more" href={f.more}>进入分区页 →</a>
+                      </>
                     ) : ''}
                   </div>
                 </article>
